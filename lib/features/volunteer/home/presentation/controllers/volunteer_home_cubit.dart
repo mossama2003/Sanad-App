@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
-import 'package:sanad_app/features/donations_coming_soon_screen.dart';
+// import 'package:sanad_app/features/donations_coming_soon_screen.dart';
 
 import '../../../../../core/helper/app_navigator.dart';
 import '../../../../../core/shared/controllers/user/app_cubit.dart';
@@ -51,8 +51,10 @@ class VolunteerHomeCubit extends Cubit<VolunteerHomeState> {
         return CasesScreen(casesCubit: casesCubit, isOrg: false);
       case VolunteerHomeNavbarItem.community:
         return const VolunteerCommunityScreen();
-      case VolunteerHomeNavbarItem.donations:
-        return const DonationsComingSoonScreen();
+      // case VolunteerHomeNavbarItem.donations:
+      //   return const DonationsComingSoonScreen();
+      default:
+        return const VolunteerHomeScreen();
     }
   }
 
@@ -127,6 +129,7 @@ class VolunteerHomeCubit extends Cubit<VolunteerHomeState> {
   }
 
   void updateSelectedNavbarItem(VolunteerHomeNavbarItem item) {
+    if (item == VolunteerHomeNavbarItem.donations) return;
     selectedItem = item;
     emit(BottomNavChange());
   }

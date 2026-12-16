@@ -8,3 +8,13 @@ class SignInParam {
     return {'username': email, 'password': password};
   }
 }
+
+class GoogleSignInParam {
+  final String googleToken;
+
+  GoogleSignInParam({required this.googleToken});
+
+  Map<String, dynamic> toJson() {
+    return {'google_token': googleToken};
+  }
+}

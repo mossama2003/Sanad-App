@@ -1,7 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../../../core/constant/app_size.dart';
 import '../../../../../core/shared/widgets/custom_search_field.dart';
 import '../../../../../core/style/app_colors.dart';
@@ -21,7 +22,7 @@ class TermsScreen extends StatelessWidget {
 }
 
 class _TermsAndConditionsView extends StatefulWidget {
-  const _TermsAndConditionsView({super.key});
+  const _TermsAndConditionsView();
 
   @override
   State<_TermsAndConditionsView> createState() =>
@@ -215,7 +216,7 @@ class _TermsAndConditionsViewState extends State<_TermsAndConditionsView> {
                       padding: AppSize.padding(horizontal: 12, vertical: 8),
                       itemCount:
                           state.terms.length + (state.next != null ? 1 : 0),
-                      separatorBuilder: (_, __) =>
+                      separatorBuilder: (_, _) =>
                           SizedBox(height: AppSize.getHeight(12)),
                       itemBuilder: (context, index) {
                         // Load more
@@ -301,11 +302,22 @@ class _TermsAndConditionsViewState extends State<_TermsAndConditionsView> {
                               Align(
                                 alignment: AlignmentDirectional.centerStart,
                                 child: SelectionArea(
-                                  child: Text(
-                                    term.description,
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      height: 1.7,
-                                    ),
+                                  child: MarkdownBody(
+                                    data: term.description,
+                                    styleSheet:
+                                        MarkdownStyleSheet.fromTheme(
+                                          theme,
+                                        ).copyWith(
+                                          p: theme.textTheme.bodyMedium
+                                              ?.copyWith(height: 1.7),
+                                        ),
+                                    onTapLink: (text, href, title) {
+                                      if (href == null) return;
+                                      launchUrl(
+                                        Uri.parse(href),
+                                        mode: LaunchMode.externalApplication,
+                                      );
+                                    },
                                   ),
                                 ),
                               ),

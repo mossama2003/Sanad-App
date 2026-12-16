@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
 import '../../end_points.dart';
@@ -24,21 +25,15 @@ class DioHelper {
         receiveTimeout: const Duration(seconds: 30),
         sendTimeout: const Duration(seconds: 30),
         maxRedirects: 5,
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: {'Content-Type': 'application/json'},
       ),
     );
 
-    cookieJar = CookieJar();
+    cookieJar = await _createCookieJar();
 
-    dio!.interceptors.add(
-      CookieManager(cookieJar),
-    );
+    dio!.interceptors.add(CookieManager(cookieJar));
 
-    dio!.interceptors.add(
-      DioInterceptors(dio!),
-    );
+    dio!.interceptors.add(DioInterceptors(dio!));
 
     if (kDebugMode) {
       dio!.interceptors.add(
@@ -54,15 +49,28 @@ class DioHelper {
     }
   }
 
-  static String _buildUrl(
-      String url, {
-        bool useFullUrl = false,
-      }) {
+  /// Persistent cookie jar (stores the refresh-token cookie on disk).
+  ///
+  /// It is stored in the application documents directory (NOT the cache
+  /// directory) so the session survives app restarts and "clear cache".
+  /// Falls back to an in-memory jar if the storage is not available.
+  static Future<CookieJar> _createCookieJar() async {
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+
+      return PersistCookieJar(storage: FileStorage('${dir.path}/.cookies/'));
+    } catch (e) {
+      debugPrint('COOKIE JAR ERROR => $e');
+
+      return CookieJar();
+    }
+  }
+
+  static String _buildUrl(String url, {bool useFullUrl = false}) {
     if (useFullUrl) return url;
 
     return '$BASE_URL$url';
   }
-
 
   static Future<Response> get({
     required String url,
@@ -73,19 +81,12 @@ class DioHelper {
     bool useFullUrl = false,
   }) async {
     return await dio!.get(
-      _buildUrl(
-        url,
-        useFullUrl: useFullUrl || url.startsWith('http'),
-      ),
+      _buildUrl(url, useFullUrl: useFullUrl || url.startsWith('http')),
       queryParameters: query,
       data: data,
-      options: options ??
-          Options(
-            headers: headers,
-          ),
+      options: options ?? Options(headers: headers),
     );
   }
-
 
   static Future<Response> post({
     required String url,
@@ -96,19 +97,12 @@ class DioHelper {
     bool useFullUrl = false,
   }) async {
     return await dio!.post(
-      _buildUrl(
-        url,
-        useFullUrl: useFullUrl,
-      ),
+      _buildUrl(url, useFullUrl: useFullUrl),
       data: data,
       queryParameters: query,
-      options: options ??
-          Options(
-            headers: headers,
-          ),
+      options: options ?? Options(headers: headers),
     );
   }
-
 
   static Future<Response> put({
     required String url,
@@ -119,19 +113,12 @@ class DioHelper {
     bool useFullUrl = false,
   }) async {
     return await dio!.put(
-      _buildUrl(
-        url,
-        useFullUrl: useFullUrl,
-      ),
+      _buildUrl(url, useFullUrl: useFullUrl),
       data: data,
       queryParameters: query,
-      options: options ??
-          Options(
-            headers: headers,
-          ),
+      options: options ?? Options(headers: headers),
     );
   }
-
 
   static Future<Response> patch({
     required String url,
@@ -142,19 +129,12 @@ class DioHelper {
     bool useFullUrl = false,
   }) async {
     return await dio!.patch(
-      _buildUrl(
-        url,
-        useFullUrl: useFullUrl,
-      ),
+      _buildUrl(url, useFullUrl: useFullUrl),
       data: data,
       queryParameters: query,
-      options: options ??
-          Options(
-            headers: headers,
-          ),
+      options: options ?? Options(headers: headers),
     );
   }
-
 
   static Future<Response> delete({
     required String url,
@@ -165,16 +145,10 @@ class DioHelper {
     bool useFullUrl = false,
   }) async {
     return await dio!.delete(
-      _buildUrl(
-        url,
-        useFullUrl: useFullUrl,
-      ),
+      _buildUrl(url, useFullUrl: useFullUrl),
       data: data,
       queryParameters: query,
-      options: options ??
-          Options(
-            headers: headers,
-          ),
+      options: options ?? Options(headers: headers),
     );
   }
 }

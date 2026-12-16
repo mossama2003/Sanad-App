@@ -1,7 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../../../core/constant/app_assets.dart';
 import '../../../../../core/constant/app_size.dart';
 import '../../../../../core/helper/app_navigator.dart';
@@ -105,14 +106,25 @@ class _FaqScreenState extends State<FaqScreen> {
               children: [
                 Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    faq.answer,
-                    style: TextStyle(
-                      color: theme.colorScheme.onSurface.withValues(alpha: .6),
-                      fontSize: AppSize.font(13),
-                      fontWeight: FontWeight.w400,
-                      height: 1.6,
+                  child: MarkdownBody(
+                    data: faq.answer,
+                    styleSheet: MarkdownStyleSheet.fromTheme(theme).copyWith(
+                      p: TextStyle(
+                        color: theme.colorScheme.onSurface.withValues(
+                          alpha: .6,
+                        ),
+                        fontSize: AppSize.font(13),
+                        fontWeight: FontWeight.w400,
+                        height: 1.6,
+                      ),
                     ),
+                    onTapLink: (text, href, title) {
+                      if (href == null) return;
+                      launchUrl(
+                        Uri.parse(href),
+                        mode: LaunchMode.externalApplication,
+                      );
+                    },
                   ),
                 ),
               ],

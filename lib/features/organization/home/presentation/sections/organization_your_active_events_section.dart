@@ -165,93 +165,93 @@ class OrganizationYourActiveEventsSection extends StatelessWidget {
             ),
           )
         else
-          ListView.builder(
-            itemCount: displayedEvents.length,
+          // A plain Column (instead of a nested, shrink-wrapped ListView)
+          // keeps this section inside the parent scroll view's layout
+          // and avoids nested-scrollable layout/paint glitches.
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
 
-            shrinkWrap: true,
+            children: [
+              for (final event in displayedEvents)
+                Padding(
+                  key: ValueKey('active_event_${event.id}'),
 
-            physics: const NeverScrollableScrollPhysics(),
+                  padding: AppSize.padding(bottom: 15),
 
-            itemBuilder: (context, index) {
-              final event = displayedEvents[index];
+                  child: OrganizationEventsCard(
+                    event: event,
 
-              return Padding(
-                padding: AppSize.padding(bottom: 15),
+                    onQrTap: () {
+                      AppNavigator.push(OrganizationQrCodeScreen(event: event));
+                    },
 
-                child: OrganizationEventsCard(
-                  event: event,
+                    onChatTap: () {
+                      AppNavigator.push(
+                        ChatScreen(
+                          eventId: event.id,
+                          currentUserId: CacheHelper.get(CacheKeys.userId),
+                          event: event.toChatEvent(),
+                        ),
+                      );
+                    },
 
-                  onQrTap: () {
-                    AppNavigator.push(OrganizationQrCodeScreen(event: event));
-                  },
+                    onPublishTap: () {
+                      AppNavigator.dialog(
+                        OrganizationPublishDialog(
+                          event: event,
 
-                  onChatTap: () {
-                    AppNavigator.push(
-                      ChatScreen(
-                        eventId: event.id,
-                        currentUserId: CacheHelper.get(CacheKeys.userId),
-                        event: event.toChatEvent(),
-                      ),
-                    );
-                  },
+                          loading: false,
 
-                  onPublishTap: () {
-                    AppNavigator.dialog(
-                      OrganizationPublishDialog(
-                        event: event,
+                          onPublish: (date) {
+                            cubit.publishOrganizationEvent(
+                              id: event.id,
+                              date: date,
+                            );
+                          },
 
-                        loading: false,
+                          onEditFullEvent: () {
+                            AppNavigator.push(
+                              BlocProvider.value(
+                                value: cubit.eventsCubit,
 
-                        onPublish: (date) {
-                          cubit.publishOrganizationEvent(
-                            id: event.id,
-                            date: date,
-                          );
-                        },
+                                child: OrganizationEventForm(event: event),
+                              ),
+                            );
+                          },
+                        ),
+                      );
+                    },
 
-                        onEditFullEvent: () {
-                          AppNavigator.push(
-                            BlocProvider.value(
-                              value: cubit.eventsCubit,
+                    onEditTap: () {
+                      AppNavigator.push(
+                        BlocProvider.value(
+                          value: cubit.eventsCubit,
 
-                              child: OrganizationEventForm(event: event),
-                            ),
-                          );
-                        },
-                      ),
-                    );
-                  },
+                          child: OrganizationEventForm(event: event),
+                        ),
+                      );
+                    },
 
-                  onEditTap: () {
-                    AppNavigator.push(
-                      BlocProvider.value(
-                        value: cubit.eventsCubit,
+                    onDeleteTap: () {
+                      AppNavigator.dialog(
+                        ConfirmDialog(
+                          title: 'organization.events.delete'.tr(),
 
-                        child: OrganizationEventForm(event: event),
-                      ),
-                    );
-                  },
+                          message: 'organization.events.delete_desc'.tr(),
 
-                  onDeleteTap: () {
-                    AppNavigator.dialog(
-                      ConfirmDialog(
-                        title: 'organization.events.delete'.tr(),
+                          confirmText: 'organization.events.delete'.tr(),
 
-                        message: 'organization.events.delete_desc'.tr(),
+                          isDestructive: true,
 
-                        confirmText: 'organization.events.delete'.tr(),
-
-                        isDestructive: true,
-
-                        onConfirm: () async {
-                          await cubit.deleteOrganizationEvent(id: event.id);
-                        },
-                      ),
-                    );
-                  },
+                          onConfirm: () async {
+                            await cubit.deleteOrganizationEvent(id: event.id);
+                          },
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              );
-            },
+            ],
           ),
       ],
     );

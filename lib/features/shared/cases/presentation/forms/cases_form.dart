@@ -3,7 +3,8 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:image_cropper/image_cropper.dart';
+import 'package:image_picker/image_picker.dart';
+import '../../../../../core/helper/app_image_helper.dart';
 import 'package:sanad_app/core/shared/widgets/custom_field_dropdown.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:sanad_app/core/style/app_text_style.dart';
@@ -73,11 +74,26 @@ class _CasesFormState extends State<CasesForm> {
   List<_ExistingAttachment> existingSupportingDocuments = [];
 
   final List<DropdownItem<String>> categories = [
-    DropdownItem(value: 'Medical', child: Text('Medical')),
-    DropdownItem(value: 'Education', child: Text('Education')),
-    DropdownItem(value: 'Food & Shelter', child: Text('Food & Shelter')),
-    DropdownItem(value: 'Disaster Relief', child: Text('Disaster Relief')),
-    DropdownItem(value: 'Other', child: Text('Other')),
+    DropdownItem(
+      value: 'shared.cases.categories.medical'.tr(),
+      child: Text('shared.cases.categories.medical'.tr()),
+    ),
+    DropdownItem(
+      value: 'shared.cases.categories.education'.tr(),
+      child: Text('shared.cases.categories.education'.tr()),
+    ),
+    DropdownItem(
+      value: 'shared.cases.categories.food_and_shelter'.tr(),
+      child: Text('shared.cases.categories.food_and_shelter'.tr()),
+    ),
+    DropdownItem(
+      value: 'shared.cases.categories.disaster_relief'.tr(),
+      child: Text('shared.cases.categories.disaster_relief'.tr()),
+    ),
+    DropdownItem(
+      value: 'shared.cases.categories.other'.tr(),
+      child: Text('shared.cases.categories.other'.tr()),
+    ),
   ];
 
   static const _urgencyValues = ['low', 'medium', 'high'];
@@ -190,36 +206,14 @@ class _CasesFormState extends State<CasesForm> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text('You can upload a maximum of $max $type.'),
+          content: Text(
+            'shared.cases.upload_max'.tr(
+              namedArgs: {'max': '$max', 'type': type},
+            ),
+          ),
           behavior: SnackBarBehavior.floating,
         ),
       );
-  }
-
-  Future<File?> _cropImage(String sourcePath) async {
-    final croppedFile = await ImageCropper().cropImage(
-      sourcePath: sourcePath,
-      compressQuality: 85,
-      uiSettings: [
-        AndroidUiSettings(
-          toolbarTitle: 'shared.cases.submit.crop_image'.tr(),
-          toolbarColor: AppColors.primary,
-          toolbarWidgetColor: Colors.white,
-          initAspectRatio: CropAspectRatioPreset.original,
-          lockAspectRatio: false,
-        ),
-        IOSUiSettings(
-          title: 'shared.cases.submit.crop_image'.tr(),
-          aspectRatioLockEnabled: false,
-        ),
-      ],
-    );
-
-    if (croppedFile == null) {
-      return null;
-    }
-
-    return File(croppedFile.path);
   }
 
   Future<void> _pickCasePhotos() async {
@@ -230,44 +224,12 @@ class _CasesFormState extends State<CasesForm> {
       return;
     }
 
-    final files = await FilePicker.pickFiles(
-      type: FileType.image,
-      allowMultiple: true,
+    final file = await AppImageHelper.pickAndCrop(
+      source: ImageSource.gallery,
+      preset: ImageCropPreset.free,
     );
 
-    if (files.isEmpty) return;
-
-    final validFiles = files
-        .where((file) => file.path != null)
-        .take(remaining)
-        .toList();
-
-    final skippedCount =
-        files.where((file) => file.path != null).length - validFiles.length;
-
-    if (skippedCount > 0) {
-      _showAttachmentLimitMessage(type: 'photos', max: _maxCasePhotos);
-    }
-
-    final List<File> croppedFiles = [];
-
-    for (final file in validFiles) {
-      if (!mounted) return;
-
-      final cropped = await _cropImage(file.path!);
-
-      if (cropped != null) {
-        croppedFiles.add(cropped);
-
-        if (croppedFiles.length >= remaining) {
-          break;
-        }
-      }
-    }
-
-    if (!mounted || croppedFiles.isEmpty) {
-      return;
-    }
+    if (file == null || !mounted) return;
 
     setState(() {
       final availableSlots =
@@ -277,7 +239,7 @@ class _CasesFormState extends State<CasesForm> {
         return;
       }
 
-      casePhotos.addAll(croppedFiles.take(availableSlots));
+      casePhotos.add(file);
     });
   }
 
@@ -319,6 +281,11 @@ class _CasesFormState extends State<CasesForm> {
       return;
     }
 
+    final pickedFiles = validFiles.map((file) => File(file.path!)).toList();
+    final processedFiles = await AppImageHelper.cropPickedFiles(pickedFiles);
+
+    if (!mounted || processedFiles.isEmpty) return;
+
     setState(() {
       final availableSlots =
           _maxSupportingDocuments -
@@ -329,9 +296,7 @@ class _CasesFormState extends State<CasesForm> {
         return;
       }
 
-      supportingDocuments.addAll(
-        validFiles.take(availableSlots).map((file) => File(file.path!)),
-      );
+      supportingDocuments.addAll(processedFiles.take(availableSlots));
     });
   }
 

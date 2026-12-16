@@ -173,7 +173,7 @@ class VolunteerBadgeModel {
       id: json['id'],
       name: json['name'],
       description: json['description'],
-      icon: json['icon'],
+      icon: json['image'] ?? json['icon'],
     );
   }
 }

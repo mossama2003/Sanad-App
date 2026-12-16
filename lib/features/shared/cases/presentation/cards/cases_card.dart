@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:sanad_app/core/helper/app_navigator.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import 'package:flutter/material.dart';
 
@@ -77,6 +78,31 @@ class CasesCard extends StatelessWidget {
     return value;
   }
 
+  /// Share case details via native share sheet
+  void _shareCase() {
+    final buffer = StringBuffer()
+      ..writeln(caseItem.name)
+      ..writeln(caseItem.description);
+
+    if (caseItem.contactName.isNotEmpty) {
+      buffer.writeln(caseItem.contactName);
+    }
+
+    if (caseItem.contactPhone.isNotEmpty) {
+      buffer.writeln(_formatEgyptianPhone(caseItem.contactPhone));
+    }
+
+    if (_hasPayment) {
+      final estimated = caseItem.paymentDetails.estimatedAmount.compact;
+      final raised = caseItem.paymentDetails.raisedAmount.compact;
+      buffer.writeln('EGP $raised / EGP $estimated');
+    }
+
+    SharePlus.instance.share(
+      ShareParams(text: buffer.toString().trim(), subject: caseItem.name),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -93,10 +119,6 @@ class CasesCard extends StatelessWidget {
 
     final dividerColor = theme.dividerColor;
 
-    final isCompleting = casesCubit.isCompletingCase(caseItem.id);
-
-    // لو مفيش صور من السيرفر لسه، استخدم الصور المحلية
-    // اللي اتحفظت وقت الإنشاء مباشرة
     final imageUrls = _imageUrls;
 
     final localImages = imageUrls.isEmpty
@@ -483,21 +505,11 @@ class CasesCard extends StatelessWidget {
 
                 // ========================================================
                 // Actions Row
-                //
-                // LEFT:
-                //   Like + Comments
-                //
-                // RIGHT:
-                //   Share + Edit + Complete + Delete
-                //
-                // Completed owner:
-                //   Delete ONLY
                 // ========================================================
                 Row(
                   children: [
                     // ======================================================
-                    // LEFT SIDE
-                    // Like + Comments
+                    // LEFT SIDE — Like + Comments
                     // ======================================================
                     if (_showEngagement)
                       Row(
@@ -590,49 +602,37 @@ class CasesCard extends StatelessWidget {
                         ],
                       ),
 
-                    // ======================================================
-                    // Push everything else to the right
-                    // ======================================================
                     const Spacer(),
 
                     // ======================================================
-                    // SHARE
-                    // Volunteer + Active Owner only
-                    // ======================================================
-                    if (_showEngagement) ...[
-                      InkWell(
-                        borderRadius: BorderRadius.circular(30),
-                        onTap: () {
-                          // TODO: Add share functionality.
-                        },
-                        child: Container(
-                          width: AppSize.getWidth(36),
-                          height: AppSize.getHeight(36),
-                          decoration: BoxDecoration(
-                            color: AppColors.primary.withValues(alpha: 0.12),
-                            shape: BoxShape.circle,
-                          ),
-                          alignment: Alignment.center,
-                          child: CustomIcon(
-                            icon: AppIcons.share,
-                            color: textColor,
-                            width: AppSize.getWidth(17),
-                            height: AppSize.getHeight(17),
-                          ),
-                        ),
-                      ),
-
-                      if (isOwner) SizedBox(width: AppSize.getWidth(5)),
-                    ],
-
-                    // ======================================================
-                    // OWNER ACTIONS
+                    // OWNER ACTIONS — Share + Edit + Delete
                     // ======================================================
                     if (isOwner) ...[
-                      // ====================================================
-                      // EDIT
-                      // Active owner only
-                      // ====================================================
+                      // SHARE
+                      if (_showEngagement) ...[
+                        InkWell(
+                          borderRadius: BorderRadius.circular(30),
+                          onTap: _shareCase,
+                          child: Container(
+                            width: AppSize.getWidth(36),
+                            height: AppSize.getHeight(36),
+                            decoration: BoxDecoration(
+                              color: AppColors.primary.withValues(alpha: 0.12),
+                              shape: BoxShape.circle,
+                            ),
+                            alignment: Alignment.center,
+                            child: CustomIcon(
+                              icon: AppIcons.share,
+                              color: textColor,
+                              width: AppSize.getWidth(17),
+                              height: AppSize.getHeight(17),
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: AppSize.getWidth(5)),
+                      ],
+
+                      // EDIT — نشطة فقط
                       if (caseItem.active) ...[
                         InkWell(
                           onTap: onEdit,
@@ -653,29 +653,10 @@ class CasesCard extends StatelessWidget {
                             ),
                           ),
                         ),
-
-                        SizedBox(width: AppSize.getWidth(5)),
-
-                        // ==================================================
-                        // COMPLETE
-                        // Active owner only
-                        // ==================================================
-                        InkWell(
-                          borderRadius: BorderRadius.circular(30),
-                          onTap: !isCompleting ? onComplete : null,
-                          child: _ActiveToggleButton(
-                            isActive: caseItem.active,
-                            isLoading: isCompleting,
-                          ),
-                        ),
-
                         SizedBox(width: AppSize.getWidth(5)),
                       ],
 
-                      // ====================================================
                       // DELETE
-                      // Always visible for owner
-                      // ====================================================
                       InkWell(
                         onTap: onDelete,
                         borderRadius: BorderRadius.circular(30),
@@ -696,16 +677,39 @@ class CasesCard extends StatelessWidget {
                         ),
                       ),
                     ],
+
+                    // ======================================================
+                    // VOLUNTEER — Share button (non-owner)
+                    // ======================================================
+                    if (!isOwner && _showEngagement) ...[
+                      InkWell(
+                        borderRadius: BorderRadius.circular(30),
+                        onTap: _shareCase,
+                        child: Container(
+                          width: AppSize.getWidth(36),
+                          height: AppSize.getHeight(36),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withValues(alpha: 0.12),
+                            shape: BoxShape.circle,
+                          ),
+                          alignment: Alignment.center,
+                          child: CustomIcon(
+                            icon: AppIcons.share,
+                            color: textColor,
+                            width: AppSize.getWidth(17),
+                            height: AppSize.getHeight(17),
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
 
                 // ============================================================
-                // Donate / Help Button
-                // Only for non-owner
+                // زر "Support This Case" — للمستخدم غير المالك فقط
                 // ============================================================
                 if (!isOwner) ...[
                   SizedBox(height: AppSize.getHeight(20)),
-
                   CustomButton(
                     title: 'shared.cases.card.button'.tr(),
                     height: AppSize.getHeight(40),
@@ -715,10 +719,88 @@ class CasesCard extends StatelessWidget {
                     bgColor: AppColors.laserBlue,
                   ),
                 ],
+
+                // ============================================================
+                // زر "Complete" الكبير — للمالك في الحالة النشطة فقط
+                // ============================================================
+                if (isOwner && caseItem.active) ...[
+                  SizedBox(height: AppSize.getHeight(20)),
+                  Builder(
+                    builder: (context) {
+                      final isCompleting = casesCubit.isCompletingCase(
+                        caseItem.id,
+                      );
+                      return _CompleteButton(
+                        isLoading: isCompleting,
+                        onTap: !isCompleting ? onComplete : null,
+                      );
+                    },
+                  ),
+                ],
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// Complete Button
+// ============================================================================
+
+class _CompleteButton extends StatelessWidget {
+  final bool isLoading;
+  final VoidCallback? onTap;
+
+  const _CompleteButton({required this.isLoading, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        height: AppSize.getHeight(44),
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: isLoading
+              ? AppColors.green.withValues(alpha: 0.6)
+              : AppColors.green,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        alignment: Alignment.center,
+        child: isLoading
+            ? SizedBox(
+                width: AppSize.getSize(22),
+                height: AppSize.getSize(22),
+                child: const CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: Colors.white,
+                ),
+              )
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CustomIcon(
+                    icon: AppIcons.check,
+                    color: Colors.white,
+                    width: AppSize.getSize(18),
+                    height: AppSize.getSize(18),
+                  ),
+                  SizedBox(width: AppSize.getWidth(8)),
+                  Text(
+                    'shared.cases.card.complete'.tr(),
+                    style: TextStyle(
+                      fontSize: AppSize.font(14),
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
       ),
     );
   }
@@ -761,76 +843,6 @@ class _CompletedBadge extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-// ============================================================================
-// Active / Complete Toggle
-// ============================================================================
-
-class _ActiveToggleButton extends StatelessWidget {
-  final bool isActive;
-  final bool isLoading;
-
-  const _ActiveToggleButton({required this.isActive, required this.isLoading});
-
-  @override
-  Widget build(BuildContext context) {
-    final color = isActive ? AppColors.grey500 : AppColors.green;
-
-    // Completed state is represented by the Completed badge.
-    if (!isActive) {
-      return const SizedBox.shrink();
-    }
-
-    return Container(
-      padding: AppSize.padding(vertical: 5, horizontal: 10),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: const BorderRadius.all(Radius.circular(30)),
-      ),
-      child: isLoading
-          ? SizedBox(
-              width: AppSize.getSize(18),
-              height: AppSize.getSize(18),
-              child: CircularProgressIndicator(strokeWidth: 2, color: color),
-            )
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  width: AppSize.getWidth(30),
-                  height: AppSize.getHeight(16),
-                  padding: const EdgeInsets.all(2),
-                  decoration: BoxDecoration(
-                    color: color,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  alignment: Alignment.centerLeft,
-                  child: Container(
-                    width: AppSize.getWidth(12),
-                    height: AppSize.getHeight(12),
-                    decoration: const BoxDecoration(
-                      color: AppColors.white,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
-
-                SizedBox(width: AppSize.getWidth(6)),
-
-                Text(
-                  'shared.cases.card.complete'.tr(),
-                  style: TextStyle(
-                    fontSize: AppSize.font(11),
-                    fontWeight: FontWeight.bold,
-                    color: color,
-                  ),
-                ),
-              ],
-            ),
     );
   }
 }

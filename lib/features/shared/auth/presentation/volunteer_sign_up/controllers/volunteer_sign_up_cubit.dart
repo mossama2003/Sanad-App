@@ -8,11 +8,12 @@ import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_intl_phone_field/phone_number.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_intl_phone_field/countries.dart';
-import 'package:image_cropper/image_cropper.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
+import '../../../../../../core/helper/app_image_helper.dart';
 
 import '../../../../../../core/helper/app_navigator.dart';
 import '../../../../../../core/helper/app_toast.dart';
@@ -31,7 +32,6 @@ class VolunteerSignUpCubit extends Cubit<VolunteerSignUpState> {
       BlocProvider.of(context);
 
   File? avatar;
-  final ImagePicker _picker = ImagePicker();
 
   // ===================== Phone Number =====================
   Country? selectedCountry;
@@ -99,14 +99,15 @@ class VolunteerSignUpCubit extends Cubit<VolunteerSignUpState> {
 
   // ===================== Pick Avatar =====================
   Future<void> pickAvatar() async {
-    final image = await _picker.pickImage(
+    final image = await AppImageHelper.pickAndCrop(
       source: ImageSource.gallery,
-      imageQuality: 85,
+      preset: ImageCropPreset.avatar,
+      cropTitle: 'core.image.crop_avatar',
     );
 
     if (image == null) return;
 
-    avatar = File(image.path);
+    avatar = image;
 
     emit(UpdateVolunteerImageState());
   }
@@ -192,18 +193,15 @@ class VolunteerSignUpCubit extends Cubit<VolunteerSignUpState> {
 
       if (source == null) return;
 
-      final XFile? file = await _picker.pickImage(source: source);
+      final file = await AppImageHelper.pickAndCrop(
+        source: source,
+        preset: ImageCropPreset.document,
+        cropTitle: 'core.image.crop_document',
+      );
 
       if (file == null) return;
 
-      File image = File(file.path);
-
-      // ===================== Crop =====================
-      final croppedImage = await _cropNationalIdImage(image);
-
-      if (croppedImage == null) return;
-
-      image = croppedImage;
+      File image = file;
 
       // ===================== Compress =====================
       final compressed = await _compressNationalIdImage(image);
@@ -244,38 +242,6 @@ class VolunteerSignUpCubit extends Cubit<VolunteerSignUpState> {
         );
       },
     );
-  }
-
-  Future<File?> _cropNationalIdImage(File file) async {
-    try {
-      final croppedFile = await ImageCropper().cropImage(
-        sourcePath: file.path,
-
-        aspectRatio: const CropAspectRatio(ratioX: 1.58, ratioY: 1),
-
-        uiSettings: [
-          AndroidUiSettings(
-            toolbarTitle: 'Crop National ID',
-            toolbarColor: Colors.black,
-            toolbarWidgetColor: Colors.white,
-            lockAspectRatio: true,
-            hideBottomControls: false,
-          ),
-
-          IOSUiSettings(
-            title: 'Crop National ID',
-            aspectRatioLockEnabled: true,
-          ),
-        ],
-      );
-
-      if (croppedFile == null) return null;
-
-      return File(croppedFile.path);
-    } catch (e) {
-      debugPrint("Crop error => $e");
-      return null;
-    }
   }
 
   Future<File?> _compressNationalIdImage(File file) async {

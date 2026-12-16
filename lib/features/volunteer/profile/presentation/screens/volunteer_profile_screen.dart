@@ -23,6 +23,7 @@ import '../cards/stats_card.dart';
 
 class VolunteerProfileScreen extends StatelessWidget {
   const VolunteerProfileScreen({super.key});
+  static const bool_showDonationsCard = false;
 
   String formatEgyptianPhone(String? phone) {
     if (phone == null || phone.isEmpty) return '';
@@ -85,107 +86,59 @@ class VolunteerProfileScreen extends StatelessWidget {
 
                   SizedBox(height: AppSize.getHeight(24)),
 
-                  Column(
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: InkWell(
-                              onTap: () => AppNavigator.push(RewardsScreen()),
-                              child: StatCard(
-                                icon: AppIcons.voltage,
-                                iconColor: const Color(0xFF7B5EA7),
-                                value: (profile?.xp ?? 0).compact,
-                                label: 'volunteer.profile.xp'.tr(),
-                              ),
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: InkWell(
+                            onTap: () => AppNavigator.push(RewardsScreen()),
+                            child: StatCard(
+                              icon: AppIcons.voltage,
+                              iconColor: const Color(0xFF7B5EA7),
+                              value: (profile?.xp ?? 0).compact,
+                              label: 'volunteer.profile.xp'.tr(),
                             ),
                           ),
+                        ),
+                        SizedBox(width: AppSize.getWidth(10)),
+                        Expanded(
+                          child: InkWell(
+                            onTap: () => AppNavigator.push(RewardsScreen()),
+                            child: StatCard(
+                              icon: AppIcons.fire,
+                              iconColor: const Color(0xFFFF6B35),
+                              value: (profile?.streak ?? 0).compact,
+                              label: 'volunteer.profile.streak'.tr(),
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: AppSize.getWidth(10)),
+                        Expanded(
+                          child: InkWell(
+                            onTap: () => AppNavigator.push(RewardsScreen()),
+                            child: StatCard(
+                              icon: AppIcons.calendar,
+                              iconColor: const Color(0xFF2ECFA0),
+                              value: '0',
+                              label: 'volunteer.profile.attended'.tr(),
+                            ),
+                          ),
+                        ),
+                        if (bool_showDonationsCard) ...[
                           SizedBox(width: AppSize.getWidth(10)),
                           Expanded(
-                            child: InkWell(
-                              onTap: () => AppNavigator.push(RewardsScreen()),
-                              child: StatCard(
-                                icon: AppIcons.fire,
-                                iconColor: const Color(0xFFFF6B35),
-                                value: (profile?.streak ?? 0).compact,
-                                label: 'volunteer.profile.streak'.tr(),
-                              ),
+                            child: StatCard(
+                              icon: AppIcons.donations,
+                              iconColor: const Color(0xFFE05C5C),
+                              value: 'EGP 0',
+                              label: 'volunteer.profile.donations'.tr(),
+                              smallValue: true,
                             ),
                           ),
                         ],
-                      ),
-                      SizedBox(height: AppSize.getWidth(10)),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: InkWell(
-                              onTap: () => AppNavigator.push(RewardsScreen()),
-                              child: StatCard(
-                                icon: AppIcons.calendar,
-                                iconColor: const Color(0xFF2ECFA0),
-                                value: '0',
-                                label: 'volunteer.profile.attended'.tr(),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: AppSize.getWidth(10)),
-                          Expanded(
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(16),
-                              child: Stack(
-                                children: [
-                                  Opacity(
-                                    opacity: 0.65,
-                                    child: StatCard(
-                                      icon: AppIcons.donations,
-                                      iconColor: const Color(0xFFE05C5C),
-                                      value: 'EGP 0',
-                                      label: 'volunteer.profile.donations'.tr(),
-                                      smallValue: true,
-                                    ),
-                                  ),
-
-                                  Positioned.fill(
-                                    child: IgnorePointer(
-                                      child: CustomPaint(
-                                        painter: _DonationComingSoonPainter(),
-                                      ),
-                                    ),
-                                  ),
-
-                                  Positioned.fill(
-                                    child: IgnorePointer(
-                                      child: Center(
-                                        child: Transform.rotate(
-                                          angle: -0.45,
-                                          child: Container(
-                                            width: 180,
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: 6,
-                                            ),
-                                            color: Colors.black,
-                                            alignment: Alignment.center,
-                                            child: const Text(
-                                              'COMING SOON',
-                                              style: TextStyle(
-                                                color: Color(0xFFFFD600),
-                                                fontSize: 10,
-                                                fontWeight: FontWeight.w900,
-                                                letterSpacing: 1.2,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
 
                   SizedBox(height: AppSize.getHeight(16)),
@@ -237,49 +190,49 @@ class VolunteerProfileScreen extends StatelessWidget {
   }
 }
 
-class _DonationComingSoonPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    const stripeWidth = 7.0;
-
-    final yellowPaint = Paint()..color = const Color(0xFFFFD600);
-
-    final blackPaint = Paint()..color = Colors.black;
-
-    canvas.save();
-    canvas.clipRect(Offset.zero & size);
-
-    // شريط قطري في اتجاه من أعلى اليسار إلى أسفل اليمين.
-    final stripePath = Path()
-      ..moveTo(0, 0)
-      ..lineTo(size.width, 0)
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
-      ..close();
-
-    canvas.drawPath(stripePath, blackPaint);
-
-    // خطوط صفراء وسوداء مائلة.
-    for (
-      double x = -size.height;
-      x < size.width + size.height;
-      x += stripeWidth * 2
-    ) {
-      final path = Path()
-        ..moveTo(x, 0)
-        ..lineTo(x + stripeWidth, 0)
-        ..lineTo(x + size.height + stripeWidth, size.height)
-        ..lineTo(x + size.height, size.height)
-        ..close();
-
-      canvas.drawPath(path, yellowPaint);
-    }
-
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant _DonationComingSoonPainter oldDelegate) {
-    return false;
-  }
-}
+// class _DonationComingSoonPainter extends CustomPainter {
+//   @override
+//   void paint(Canvas canvas, Size size) {
+//     const stripeWidth = 7.0;
+//
+//     final yellowPaint = Paint()..color = const Color(0xFFFFD600);
+//
+//     final blackPaint = Paint()..color = Colors.black;
+//
+//     canvas.save();
+//     canvas.clipRect(Offset.zero & size);
+//
+//     // شريط قطري في اتجاه من أعلى اليسار إلى أسفل اليمين.
+//     final stripePath = Path()
+//       ..moveTo(0, 0)
+//       ..lineTo(size.width, 0)
+//       ..lineTo(size.width, size.height)
+//       ..lineTo(0, size.height)
+//       ..close();
+//
+//     canvas.drawPath(stripePath, blackPaint);
+//
+//     // خطوط صفراء وسوداء مائلة.
+//     for (
+//       double x = -size.height;
+//       x < size.width + size.height;
+//       x += stripeWidth * 2
+//     ) {
+//       final path = Path()
+//         ..moveTo(x, 0)
+//         ..lineTo(x + stripeWidth, 0)
+//         ..lineTo(x + size.height + stripeWidth, size.height)
+//         ..lineTo(x + size.height, size.height)
+//         ..close();
+//
+//       canvas.drawPath(path, yellowPaint);
+//     }
+//
+//     canvas.restore();
+//   }
+//
+//   @override
+//   bool shouldRepaint(covariant _DonationComingSoonPainter oldDelegate) {
+//     return false;
+//   }
+// }

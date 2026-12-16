@@ -152,16 +152,21 @@ class _SignInFormState extends State<SignInForm> {
                         ),
                       ),
                       SizedBox(height: AppSize.getHeight(25)),
+
+                      // Google Sign-In button — مفعَّل الآن
                       _socialIcon(
                         svg: AppSvg.google,
                         text: 'shared.sign_in.sign_with_google',
-                        onTap: () {},
+                        loading: state is Loading,
+                        onTap: state is Loading
+                            ? null
+                            : () => _cubit.signInWithGoogle(),
                       ),
 
                       SizedBox(height: AppSize.getHeight(25)),
                       CustomButton(
                         loading: state is Loading,
-                        onTap: () => _cubit.signIn(),
+                        onTap: state is Loading ? null : () => _cubit.signIn(),
                         title: 'shared.sign_in.sign_in_button'.tr(),
                       ),
                       SizedBox(height: AppSize.getHeight(8)),
@@ -209,7 +214,12 @@ class _SignInFormState extends State<SignInForm> {
   }
 }
 
-Widget _socialIcon({String? svg, VoidCallback? onTap, String? text}) {
+Widget _socialIcon({
+  String? svg,
+  VoidCallback? onTap,
+  String? text,
+  bool loading = false,
+}) {
   final theme = Theme.of(AppNavigator.key.currentContext!);
 
   return InkWell(
@@ -230,26 +240,37 @@ Widget _socialIcon({String? svg, VoidCallback? onTap, String? text}) {
         border: Border.all(color: theme.dividerColor),
       ),
 
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+      child: loading
+          ? Center(
+              child: SizedBox(
+                width: AppSize.getSize(20),
+                height: AppSize.getSize(20),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColors.primary,
+                ),
+              ),
+            )
+          : Row(
+              mainAxisAlignment: MainAxisAlignment.center,
 
-        children: [
-          CustomSvg(
-            svg: svg!,
-            width: AppSize.getSize(20),
+              children: [
+                CustomSvg(
+                  svg: svg!,
+                  width: AppSize.getSize(20),
 
-            height: AppSize.getSize(20),
-          ),
+                  height: AppSize.getSize(20),
+                ),
 
-          SizedBox(width: AppSize.getWidth(10)),
+                SizedBox(width: AppSize.getWidth(10)),
 
-          Text(
-            text!.tr(),
+                Text(
+                  text!.tr(),
 
-            style: TextStyle(color: theme.textTheme.bodyMedium?.color).sm,
-          ),
-        ],
-      ),
+                  style: TextStyle(color: theme.textTheme.bodyMedium?.color).sm,
+                ),
+              ],
+            ),
     ),
   );
 }

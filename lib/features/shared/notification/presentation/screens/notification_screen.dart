@@ -17,8 +17,7 @@ class NotificationsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider<NotificationsCubit>(
       create: (_) =>
-      NotificationsCubit(NotificationsRepoImpel())
-        ..getAllNotifications(),
+          NotificationsCubit(NotificationsRepoImpel())..getAllNotifications(),
       child: const _NotificationsView(),
     );
   }
@@ -61,17 +60,15 @@ class _NotificationsView extends StatelessWidget {
             ),
             SizedBox(height: AppSize.getHeight(3)),
 
-            // وصف الصفحة: عدد الإشعارات غير المقروءة
             BlocBuilder<NotificationsCubit, NotificationsState>(
               builder: (context, state) {
-                final unreadCount =
-                    context.read<NotificationsCubit>().unreadCount;
+                final unreadCount = context
+                    .read<NotificationsCubit>()
+                    .unreadCount;
 
                 return Text(
                   'shared.notifications.desc'.tr(
-                    namedArgs: {
-                      'count': unreadCount.toString(),
-                    },
+                    namedArgs: {'count': unreadCount.toString()},
                   ),
                   style: TextStyle(
                     fontSize: AppSize.font(15),
@@ -119,6 +116,8 @@ class _NotificationsView extends StatelessWidget {
                       cubit.notifications.isEmpty) {
                     return _NotificationsMessage(
                       icon: Icons.cloud_off_outlined,
+                      iconColor: AppColors.primary,
+                      iconBgColor: AppColors.primary.withValues(alpha: .1),
                       title: 'shared.notifications.load_error_title'.tr(),
                       message: state.message,
                       actionLabel: 'shared.notifications.retry'.tr(),
@@ -136,6 +135,10 @@ class _NotificationsView extends StatelessWidget {
                           SizedBox(height: AppSize.getHeight(100)),
                           _NotificationsMessage(
                             icon: _emptyIcon(cubit.selectedTab),
+                            iconColor: AppColors.primary,
+                            iconBgColor: AppColors.primary.withValues(
+                              alpha: .1,
+                            ),
                             title: _emptyTitle(cubit.selectedTab),
                             message: _emptyDescription(cubit.selectedTab),
                           ),
@@ -149,12 +152,9 @@ class _NotificationsView extends StatelessWidget {
                     onRefresh: () => _refreshNotifications(context),
                     child: ListView.separated(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: AppSize.padding(
-                        horizontal: 16,
-                        bottom: 24,
-                      ),
+                      padding: AppSize.padding(horizontal: 16, bottom: 24),
                       itemCount: notifications.length,
-                      separatorBuilder: (_, __) =>
+                      separatorBuilder: (_, _) =>
                           SizedBox(height: AppSize.getHeight(10)),
                       itemBuilder: (context, index) {
                         return _NotificationCard(
@@ -179,7 +179,7 @@ class _NotificationsView extends StatelessWidget {
       case 2:
         return Icons.workspace_premium_outlined;
       case 3:
-        return Icons.event_available_outlined;
+        return Icons.calendar_month_outlined;
       default:
         return Icons.notifications_none_rounded;
     }
@@ -212,8 +212,14 @@ class _NotificationsView extends StatelessWidget {
   }
 }
 
+// ============================================================================
+// Empty / Error Message
+// ============================================================================
+
 class _NotificationsMessage extends StatelessWidget {
   final IconData icon;
+  final Color iconColor;
+  final Color iconBgColor;
   final String title;
   final String message;
   final String? actionLabel;
@@ -221,6 +227,8 @@ class _NotificationsMessage extends StatelessWidget {
 
   const _NotificationsMessage({
     required this.icon,
+    required this.iconColor,
+    required this.iconBgColor,
     required this.title,
     required this.message,
     this.actionLabel,
@@ -243,14 +251,10 @@ class _NotificationsMessage extends StatelessWidget {
               width: AppSize.getSize(76),
               height: AppSize.getSize(76),
               decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: .1),
+                color: iconBgColor,
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                icon,
-                size: AppSize.getSize(36),
-                color: AppColors.primary,
-              ),
+              child: Icon(icon, size: AppSize.getSize(36), color: iconColor),
             ),
             SizedBox(height: AppSize.getHeight(18)),
             Text(
@@ -290,6 +294,10 @@ class _NotificationsMessage extends StatelessWidget {
     );
   }
 }
+
+// ============================================================================
+// Tab Bar
+// ============================================================================
 
 class _NotifTabBar extends StatelessWidget {
   final int selected;
@@ -393,12 +401,85 @@ class _NotifTabBar extends StatelessWidget {
   }
 }
 
+// ============================================================================
+// Notification Card
+//
+// الأولوية:
+//   1) level من الباكيند (danger / warning / info / success)
+//   2) type من data (badge / xp / urgentCase / event / general)
+// ============================================================================
+
 class _NotificationCard extends StatelessWidget {
   final NotificationModel notification;
 
   const _NotificationCard({required this.notification});
 
-  Color get _iconBgColor {
+  // --------------------------------------------------------------------------
+  // Level-based styling (أولوية أعلى)
+  // --------------------------------------------------------------------------
+
+  /// هل لدينا مستوى صريح من الباكيند؟
+  bool get _hasExplicitLevel =>
+      notification.notificationLevel != NotificationLevel.unknown;
+
+  Color get _iconBgColorByLevel {
+    switch (notification.notificationLevel) {
+      case NotificationLevel.danger:
+        // أحمر
+        return const Color(0xFFE05C5C).withValues(alpha: .12);
+      case NotificationLevel.warning:
+        // أصفر
+        return const Color(0xFFF59E0B).withValues(alpha: .12);
+      case NotificationLevel.info:
+        // أزرق
+        return const Color(0xFF3B82F6).withValues(alpha: .12);
+      case NotificationLevel.success:
+        // أخضر
+        return const Color(0xFF2ECFA0).withValues(alpha: .12);
+      case NotificationLevel.unknown:
+        return _iconBgColorByType;
+    }
+  }
+
+  Color get _iconColorByLevel {
+    switch (notification.notificationLevel) {
+      case NotificationLevel.danger:
+        return const Color(0xFFE05C5C);
+      case NotificationLevel.warning:
+        return const Color(0xFFD97706);
+      case NotificationLevel.info:
+        return const Color(0xFF2563EB);
+      case NotificationLevel.success:
+        return const Color(0xFF159B78);
+      case NotificationLevel.unknown:
+        return _iconColorByType;
+    }
+  }
+
+  IconData get _iconByLevel {
+    switch (notification.notificationLevel) {
+      case NotificationLevel.danger:
+        // علامة تحذير حمراء
+        return Icons.error_outline_rounded;
+      case NotificationLevel.warning:
+        // مثلث تحذير أصفر
+        return Icons.warning_amber_rounded;
+      case NotificationLevel.info:
+        // علامة معلومات
+        return Icons.info_outline_rounded;
+      case NotificationLevel.success:
+        // علامة صح خضراء
+        return Icons.check_circle_outline_rounded;
+      case NotificationLevel.unknown:
+        return _iconByType;
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // Type-based styling (fallback)
+  // --------------------------------------------------------------------------
+
+  Color get _iconBgColorByType {
     switch (notification.type) {
       case NotificationEnums.badge:
         return const Color(0xFFFFD700).withValues(alpha: .15);
@@ -413,7 +494,7 @@ class _NotificationCard extends StatelessWidget {
     }
   }
 
-  Color get _iconColor {
+  Color get _iconColorByType {
     switch (notification.type) {
       case NotificationEnums.badge:
         return const Color(0xFFB8860B);
@@ -428,7 +509,7 @@ class _NotificationCard extends StatelessWidget {
     }
   }
 
-  IconData get _icon {
+  IconData get _iconByType {
     switch (notification.type) {
       case NotificationEnums.badge:
         return Icons.workspace_premium_outlined;
@@ -443,6 +524,18 @@ class _NotificationCard extends StatelessWidget {
     }
   }
 
+  // --------------------------------------------------------------------------
+  // Final resolved values (level أولاً، ثم type)
+  // --------------------------------------------------------------------------
+
+  Color get _resolvedIconBgColor =>
+      _hasExplicitLevel ? _iconBgColorByLevel : _iconBgColorByType;
+
+  Color get _resolvedIconColor =>
+      _hasExplicitLevel ? _iconColorByLevel : _iconColorByType;
+
+  IconData get _resolvedIcon => _hasExplicitLevel ? _iconByLevel : _iconByType;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -451,15 +544,18 @@ class _NotificationCard extends StatelessWidget {
     final cardColor = theme.cardColor;
     final secondaryColor = textColor.withValues(alpha: isDark ? .6 : .65);
 
+    // للمستوى danger نضيف border خفيف أحمر لتمييزه
+    final borderColor =
+        notification.notificationLevel == NotificationLevel.danger
+        ? const Color(0xFFE05C5C).withValues(alpha: .25)
+        : textColor.withValues(alpha: isDark ? .12 : .15);
+
     return Container(
       padding: AppSize.padding(all: 14),
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: textColor.withValues(alpha: isDark ? .12 : .15),
-          width: .7,
-        ),
+        border: Border.all(color: borderColor, width: .7),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: isDark ? .25 : .05),
@@ -475,10 +571,14 @@ class _NotificationCard extends StatelessWidget {
             width: AppSize.getSize(44),
             height: AppSize.getSize(44),
             decoration: BoxDecoration(
-              color: _iconBgColor,
+              color: _resolvedIconBgColor,
               shape: BoxShape.circle,
             ),
-            child: Icon(_icon, color: _iconColor, size: AppSize.getSize(20)),
+            child: Icon(
+              _resolvedIcon,
+              color: _resolvedIconColor,
+              size: AppSize.getSize(22),
+            ),
           ),
           SizedBox(width: AppSize.getWidth(12)),
           Expanded(

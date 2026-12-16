@@ -22,7 +22,7 @@ class NotificationsRepoImpel implements NotificationsRepo {
             'page': currentPage,
             'size': size,
             if (category != null && category.isNotEmpty) 'category': category,
-            if (unread != null) 'unread': unread,
+            'unread': ?unread,
             if (search != null && search.isNotEmpty) 'search': search,
             if (ordering != null && ordering.isNotEmpty) 'ordering': ordering,
           },
@@ -65,8 +65,8 @@ class NotificationsRepoImpel implements NotificationsRepo {
           'registration_id': registrationId,
           'type': type,
           'active': true,
-          if (deviceId != null) 'device_id': deviceId,
-          if (name != null) 'name': name,
+          'device_id': ?deviceId,
+          'name': ?name,
         },
       );
 

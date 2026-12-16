@@ -11,4 +11,8 @@ part 'sign_in_repo_impel.dart';
 
 abstract class SignInRepo {
   Future<Either<Failure, AuthResponseModel>> signIn(SignInParam param);
+
+  Future<Either<Failure, AuthResponseModel>> signInWithGoogle(
+    String googleToken,
+  );
 }

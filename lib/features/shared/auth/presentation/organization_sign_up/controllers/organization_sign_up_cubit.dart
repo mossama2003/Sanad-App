@@ -10,6 +10,7 @@ import 'package:flutter_intl_phone_field/countries.dart';
 import 'package:flutter_intl_phone_field/phone_number.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../../../../core/helper/app_image_helper.dart';
 import '../../../../../../core/helper/app_navigator.dart';
 import '../../../../../../core/helper/app_toast.dart';
 import '../../../../../../core/shared/models/governorate_model.dart';
@@ -62,7 +63,6 @@ class OrganizationSignUpCubit extends Cubit<OrganizationSignUpState> {
 
   File? avatar;
   List<File> attachments = [];
-  final ImagePicker _picker = ImagePicker();
 
   List<GovernorateModel> governorates = [];
 
@@ -75,14 +75,15 @@ class OrganizationSignUpCubit extends Cubit<OrganizationSignUpState> {
   // ===================== Pick Logo =====================
 
   Future<void> pickLogo() async {
-    final image = await _picker.pickImage(
+    final image = await AppImageHelper.pickAndCrop(
       source: ImageSource.gallery,
-      imageQuality: 85,
+      preset: ImageCropPreset.avatar,
+      cropTitle: 'core.image.crop_avatar',
     );
 
     if (image == null) return;
 
-    avatar = File(image.path);
+    avatar = image;
 
     emit(UpdateOrganizationLogoState());
   }
@@ -146,7 +147,12 @@ class OrganizationSignUpCubit extends Cubit<OrganizationSignUpState> {
 
     if (files.isEmpty) return;
 
-    attachments = files.map((file) => File(file.path)).toList();
+    final picked = files.map((file) => File(file.path)).toList();
+    final processed = await AppImageHelper.cropPickedFiles(picked);
+
+    if (processed.isEmpty) return;
+
+    attachments = processed;
 
     emit(UpdateAttachmentsState());
   }

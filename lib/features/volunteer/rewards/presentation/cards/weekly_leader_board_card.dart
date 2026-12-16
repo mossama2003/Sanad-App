@@ -106,6 +106,8 @@ class _LeaderboardRow extends StatelessWidget {
     final textColor = theme.colorScheme.onSurface;
 
     return Container(
+      margin: EdgeInsets.only(bottom: AppSize.getHeight(6)),
+      padding: AppSize.padding(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
         color: entry.isCurrentUser
             ? AppColors.primary.withValues(alpha: .08)
@@ -138,27 +140,7 @@ class _LeaderboardRow extends StatelessWidget {
             ),
           ),
           SizedBox(width: AppSize.getWidth(10)),
-          Container(
-            width: AppSize.getSize(38),
-            height: AppSize.getSize(38),
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                colors: [Color(0xFF2ECFA0), Color(0xFF1BB88A)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              entry.initials,
-              style: TextStyle(
-                fontSize: AppSize.font(14),
-                fontWeight: FontWeight.w700,
-                color: AppColors.white,
-              ),
-            ),
-          ),
+          _LeaderboardAvatar(entry: entry),
           SizedBox(width: AppSize.getWidth(10)),
           Expanded(
             child: Text(
@@ -202,5 +184,52 @@ class _LeaderboardRow extends StatelessWidget {
     }
 
     return '$xp';
+  }
+}
+
+class _LeaderboardAvatar extends StatelessWidget {
+  final LeaderboardModel entry;
+
+  const _LeaderboardAvatar({required this.entry});
+
+  @override
+  Widget build(BuildContext context) {
+    final size = AppSize.getSize(38);
+    final avatar = entry.avatar?.trim();
+    final hasAvatar = avatar != null && avatar.isNotEmpty;
+
+    // Shown when there is no photo, while it loads, or if it fails to load.
+    final fallback = Text(
+      entry.initials,
+      style: TextStyle(
+        fontSize: AppSize.font(14),
+        fontWeight: FontWeight.w700,
+        color: AppColors.white,
+      ),
+    );
+
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      clipBehavior: Clip.antiAlias,
+      decoration: const BoxDecoration(
+        color: Color(0xFF2ECFA0),
+        shape: BoxShape.circle,
+      ),
+      child: hasAvatar
+          ? Image.network(
+              avatar,
+              key: ValueKey(avatar),
+              width: size,
+              height: size,
+              fit: BoxFit.cover,
+              gaplessPlayback: true,
+              loadingBuilder: (context, child, progress) =>
+                  progress == null ? child : fallback,
+              errorBuilder: (context, error, stackTrace) => fallback,
+            )
+          : fallback,
+    );
   }
 }

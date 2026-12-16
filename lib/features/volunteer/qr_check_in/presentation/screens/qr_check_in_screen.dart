@@ -78,8 +78,6 @@ class _QrCheckInScreenState extends State<QrCheckInScreen> {
 
       final qrCode = qrParts.last;
 
-      debugPrint("EVENT ID => $eventId");
-      debugPrint("QR VALUE => $qrCode");
 
       await _cubit.checkIn(qr: qrCode, eventId: eventId);
     } catch (e) {

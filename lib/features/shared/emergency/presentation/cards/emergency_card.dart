@@ -12,11 +12,7 @@ import '../../../../../../core/style/app_colors.dart';
 import '../helpers/emergency_helpers.dart';
 
 class EmergencyCard extends StatelessWidget {
-  const EmergencyCard({
-    super.key,
-    required this.emergency,
-    this.onTap,
-  });
+  const EmergencyCard({super.key, required this.emergency, this.onTap});
 
   final EmergencyModel emergency;
   final VoidCallback? onTap;
@@ -34,8 +30,7 @@ class EmergencyCard extends StatelessWidget {
     final textColor = theme.colorScheme.onSurface;
     final secondaryColor = textColor.withValues(alpha: .6);
 
-    final urgencyColor =
-    EmergencyHelpers.urgencyColor(emergency.urgency);
+    final urgencyColor = EmergencyHelpers.urgencyColor(emergency.urgency);
 
     final location = emergency.locationText;
     final creatorName = emergency.creator?.name ?? '';
@@ -47,9 +42,7 @@ class EmergencyCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(
-              alpha: isDark ? .35 : .12,
-            ),
+            color: Colors.black.withValues(alpha: isDark ? .35 : .12),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -61,6 +54,7 @@ class EmergencyCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
             // ======================================================
             // Cover + Image Slider + Badges + Title
@@ -71,9 +65,6 @@ class EmergencyCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  // Images: manual swipe + automatic scrolling.
-                  // Tap opens the dialog; horizontal drag stays
-                  // handled by the PageView.
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: onTap,
@@ -125,8 +116,7 @@ class EmergencyCard extends StatelessWidget {
                           ),
                           if (emergency.joined)
                             EmergencyBadge(
-                              label:
-                              'shared.emergency.card.joined'.tr(),
+                              label: 'shared.emergency.card.joined'.tr(),
                               color: Colors.green,
                               icon: AppIcons.check,
                             ),
@@ -156,17 +146,13 @@ class EmergencyCard extends StatelessWidget {
                             ),
                           ),
                           if (creatorName.isNotEmpty) ...[
-                            SizedBox(
-                              height: AppSize.getHeight(2),
-                            ),
+                            SizedBox(height: AppSize.getHeight(2)),
                             Text(
                               creatorName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                color: Colors.white.withValues(
-                                  alpha: .9,
-                                ),
+                                color: Colors.white.withValues(alpha: .9),
                                 fontSize: AppSize.font(13),
                               ),
                             ),
@@ -180,7 +166,7 @@ class EmergencyCard extends StatelessWidget {
             ),
 
             // ======================================================
-            // Details
+            // Details — بدون فراغ زائد في الأسفل
             // ======================================================
             InkWell(
               onTap: onTap,
@@ -188,6 +174,7 @@ class EmergencyCard extends StatelessWidget {
                 padding: AppSize.padding(all: 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     // Time + Location
                     Row(
@@ -198,31 +185,23 @@ class EmergencyCard extends StatelessWidget {
                           width: AppSize.getSize(15),
                           height: AppSize.getSize(15),
                         ),
-                        SizedBox(
-                          width: AppSize.getWidth(5),
-                        ),
+                        SizedBox(width: AppSize.getWidth(5)),
                         Text(
-                          EmergencyHelpers.timeAgo(
-                            emergency.created,
-                          ),
+                          EmergencyHelpers.timeAgo(emergency.created),
                           style: TextStyle(
                             fontSize: AppSize.font(13),
                             color: secondaryColor,
                           ),
                         ),
                         if (location.isNotEmpty) ...[
-                          SizedBox(
-                            width: AppSize.getWidth(14),
-                          ),
+                          SizedBox(width: AppSize.getWidth(14)),
                           CustomIcon(
                             icon: AppIcons.location,
                             color: secondaryColor,
                             width: AppSize.getSize(15),
                             height: AppSize.getSize(15),
                           ),
-                          SizedBox(
-                            width: AppSize.getWidth(5),
-                          ),
+                          SizedBox(width: AppSize.getWidth(5)),
                           Expanded(
                             child: Text(
                               location,
@@ -238,9 +217,7 @@ class EmergencyCard extends StatelessWidget {
                       ],
                     ),
 
-                    SizedBox(
-                      height: AppSize.getHeight(12),
-                    ),
+                    SizedBox(height: AppSize.getHeight(12)),
 
                     // Description
                     Text(
@@ -253,11 +230,9 @@ class EmergencyCard extends StatelessWidget {
                       ),
                     ),
 
-                    SizedBox(
-                      height: AppSize.getHeight(14),
-                    ),
+                    SizedBox(height: AppSize.getHeight(14)),
 
-                    // Volunteers
+                    // Volunteers row
                     Row(
                       children: [
                         CustomIcon(
@@ -266,13 +241,11 @@ class EmergencyCard extends StatelessWidget {
                           width: AppSize.getSize(18),
                           height: AppSize.getSize(18),
                         ),
-                        SizedBox(
-                          width: AppSize.getWidth(6),
-                        ),
+                        SizedBox(width: AppSize.getWidth(6)),
                         Text(
                           '${emergency.joiners} / '
-                              '${emergency.volunteers} '
-                              '${'shared.emergency.card.volunteers'.tr()}',
+                          '${emergency.volunteers} '
+                          '${'shared.emergency.card.volunteers'.tr()}',
                           style: TextStyle(
                             fontSize: AppSize.font(15),
                             fontWeight: FontWeight.w600,
@@ -290,11 +263,11 @@ class EmergencyCard extends StatelessWidget {
                       ],
                     ),
 
-                    SizedBox(
-                      height: AppSize.getHeight(10),
-                    ),
+                    SizedBox(height: AppSize.getHeight(10)),
 
-                    // Progress Bar
+                    // ============================================
+                    // Animated Progress Bar
+                    // ============================================
                     EmergencyProgressBar(
                       progress: emergency.progress,
                       color: urgencyColor,
@@ -423,7 +396,6 @@ class _EmergencyImageCarouselState extends State<_EmergencyImageCarousel> {
       child: Stack(
         alignment: Alignment.bottomCenter,
         children: [
-          // Swipeable image slider
           PageView.builder(
             controller: _pageController,
             itemCount: _itemCount,
@@ -467,7 +439,6 @@ class _EmergencyImageCarouselState extends State<_EmergencyImageCarousel> {
             },
           ),
 
-          // Image indicators
           if (_itemCount > 1)
             Padding(
               padding: AppSize.padding(bottom: 8),
@@ -510,6 +481,99 @@ class _EmergencyImageCarouselState extends State<_EmergencyImageCarousel> {
         Icons.image_not_supported_outlined,
         size: 40,
         color: widget.fallbackColor,
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// Emergency Progress Bar — مع Animation
+// ============================================================================
+
+class EmergencyProgressBar extends StatelessWidget {
+  const EmergencyProgressBar({
+    super.key,
+    required this.progress,
+    required this.color,
+    this.height = 8,
+  });
+
+  final double progress;
+  final Color color;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final trackColor = theme.brightness == Brightness.dark
+        ? Colors.white.withValues(alpha: .1)
+        : Colors.black.withValues(alpha: .08);
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(height),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: 0, end: progress.clamp(0.0, 1.0)),
+        duration: const Duration(milliseconds: 700),
+        curve: Curves.easeOutCubic,
+        builder: (context, value, _) {
+          return LinearProgressIndicator(
+            value: value,
+            minHeight: height,
+            backgroundColor: trackColor,
+            valueColor: AlwaysStoppedAnimation<Color>(color),
+          );
+        },
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// Emergency Badge
+// ============================================================================
+
+class EmergencyBadge extends StatelessWidget {
+  const EmergencyBadge({
+    super.key,
+    required this.label,
+    required this.color,
+    this.icon,
+  });
+
+  final String label;
+  final Color color;
+  final String? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: AppSize.padding(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: .45),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withValues(alpha: .6), width: 1),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            CustomIcon(
+              icon: icon!,
+              color: color,
+              width: AppSize.getSize(13),
+              height: AppSize.getSize(13),
+            ),
+            SizedBox(width: AppSize.getWidth(5)),
+          ],
+          Text(
+            label,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: AppSize.font(11),
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -2,6 +2,7 @@ import 'package:sanad_app/features/volunteer/community/presentation/controllers/
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'features/organization/home/presentation/controllers/organization_home_cubit.dart';
@@ -37,6 +38,8 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 }
 
 Future<void> main() async {
+  if (kReleaseMode) debugPrint = (String? message, {int? wrapWidth}) {};
+
   WidgetsFlutterBinding.ensureInitialized();
 
   // Firebase

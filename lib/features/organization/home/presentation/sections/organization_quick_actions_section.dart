@@ -39,8 +39,12 @@ class OrganizationQuickActionsSection extends StatelessWidget {
 
         SizedBox(height: AppSize.getHeight(12)),
 
-        // First row: two actions
+        // NOTE: this Row lives inside a vertical scroll view (unbounded height).
+        // `CrossAxisAlignment.stretch` there forces an INFINITE height on its
+        // children and breaks the whole page layout. Each card already has a
+        // fixed height, so no stretching is needed.
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
               child: _buildActionCard(
@@ -55,24 +59,8 @@ class OrganizationQuickActionsSection extends StatelessWidget {
               ),
             ),
 
-            // Expanded(
-            //   child: _buildActionCard(
-            //     context,
-            //     onTap: () {},
-            //     icon: AppIcons.donations,
-            //     iconColor: AppColors.white,
-            //     bgColor: AppColors.brand600,
-            //     label: 'organization.home.quick_actions.donation_campaign'.tr(),
-            //   ),
-            // ),
-          ],
-        ),
+            SizedBox(width: AppSize.getWidth(10)),
 
-        SizedBox(height: AppSize.getHeight(12)),
-
-        // Second row: emergency and create case
-        Row(
-          children: [
             Expanded(
               child: _buildActionCard(
                 context,
@@ -84,7 +72,7 @@ class OrganizationQuickActionsSection extends StatelessWidget {
               ),
             ),
 
-            SizedBox(width: AppSize.getWidth(12)),
+            SizedBox(width: AppSize.getWidth(10)),
 
             Expanded(
               child: _buildActionCard(
@@ -118,9 +106,9 @@ class OrganizationQuickActionsSection extends StatelessWidget {
       onTap: onTap,
 
       child: Container(
-        height: AppSize.getHeight(110),
+        height: AppSize.getHeight(124),
 
-        padding: AppSize.padding(vertical: 16),
+        padding: AppSize.padding(horizontal: 6, vertical: 16),
 
         decoration: BoxDecoration(
           color: theme.cardColor,
@@ -174,9 +162,11 @@ class OrganizationQuickActionsSection extends StatelessWidget {
               label,
 
               textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
 
               style: TextStyle(
-                fontSize: AppSize.font(13),
+                fontSize: AppSize.font(12),
 
                 fontWeight: FontWeight.w500,
 

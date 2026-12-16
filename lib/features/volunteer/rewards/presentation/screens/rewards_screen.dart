@@ -59,7 +59,7 @@ class _RewardsViewState extends State<_RewardsView> {
 
   Future<void> _loadRewards() async {
     final user = AppCubit.get(context).user;
-    final volunteerId = user?.id;
+    final volunteerId = user?.profile?.id ?? user?.id;
 
     if (volunteerId == null) {
       if (mounted && _isFirstLoad) {
@@ -114,6 +114,27 @@ class _RewardsViewState extends State<_RewardsView> {
     }
 
     return DateFormat('d MMM, h:mm a').format(localDate);
+  }
+
+  /// Newest first, limited to the latest [limit] activities.
+  List<rewards_api.XpActivityModel> _latestActivities(
+    List<rewards_api.XpActivityModel> items, {
+    int limit = 5,
+  }) {
+    final sorted = [...items];
+
+    sorted.sort((a, b) {
+      final da = DateTime.tryParse(a.createdAt);
+      final db = DateTime.tryParse(b.createdAt);
+
+      if (da == null && db == null) return 0;
+      if (da == null) return 1;
+      if (db == null) return -1;
+
+      return db.compareTo(da);
+    });
+
+    return sorted.take(limit).toList();
   }
 
   Color _activityColor(rewards_api.XpActivityModel activity) {
@@ -280,10 +301,7 @@ class _RewardsViewState extends State<_RewardsView> {
                   // Recent XP Activities
                   if (activities.isNotEmpty)
                     RecentXpActivityCard(
-                      onViewAll: () {
-                        // اربطها بشاشة جميع الأنشطة عند إضافتها.
-                      },
-                      activities: activities.map((activity) {
+                      activities: _latestActivities(activities).map((activity) {
                         final color = _activityColor(activity);
 
                         return rewards_api.XpActivityModel(
@@ -316,6 +334,11 @@ class _RewardsViewState extends State<_RewardsView> {
                           rank: entry.rank,
                           name: entry.name,
                           xp: entry.xp,
+                          profileId: entry.profileId,
+                          avatar: entry.avatar,
+                          isCurrentUser:
+                              entry.profileId != null &&
+                              entry.profileId == appCubit.user?.profile?.id,
                         );
                       }).toList(),
                     )
@@ -327,7 +350,11 @@ class _RewardsViewState extends State<_RewardsView> {
                       subtitle: 'Volunteer rankings will appear here.',
                     ),
 
-                  SizedBox(height: AppSize.getHeight(24)),
+                  SizedBox(
+                    height:
+                        MediaQuery.of(context).padding.bottom +
+                        AppSize.getHeight(40),
+                  ),
                 ],
               ),
             ),

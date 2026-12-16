@@ -182,7 +182,7 @@ class _MembersBottomSheetState extends State<MembersBottomSheet> {
                       child: Row(
                         children: [
                           Text(
-                            'Members ($total)',
+                            'shared.chat.members_title'.tr(namedArgs: {'count': '$total'}),
                             style: TextStyle(
                               fontSize: AppSize.font(18),
                               fontWeight: FontWeight.w700,
@@ -286,7 +286,7 @@ class _MembersBottomSheetState extends State<MembersBottomSheet> {
 
                           SizedBox(height: AppSize.getHeight(10)),
                           _buildSectionLabel(
-                            'VOLUNTEERS (${loaded.volunteers.length})',
+                            'shared.chat.volunteers_section'.tr(namedArgs: {'count': '${loaded.volunteers.length}'}),
                           ),
                           ...loaded.volunteers.map(_buildMemberTile),
 

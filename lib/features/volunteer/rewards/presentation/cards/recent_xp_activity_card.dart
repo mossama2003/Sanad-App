@@ -9,13 +9,8 @@ import '../../data/models/xp_activity_model.dart' show XpActivityModel;
 
 class RecentXpActivityCard extends StatelessWidget {
   final List<XpActivityModel> activities;
-  final VoidCallback? onViewAll;
 
-  const RecentXpActivityCard({
-    super.key,
-    required this.activities,
-    this.onViewAll,
-  });
+  const RecentXpActivityCard({super.key, required this.activities});
 
   @override
   Widget build(BuildContext context) {
@@ -28,10 +23,7 @@ class RecentXpActivityCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.cardColor,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: textColor.withValues(alpha: .12),
-          width: .7,
-        ),
+        border: Border.all(color: textColor.withValues(alpha: .12), width: .7),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(
@@ -54,35 +46,22 @@ class RecentXpActivityCard extends StatelessWidget {
                 height: AppSize.getSize(20),
               ),
               SizedBox(width: AppSize.getWidth(6)),
-              Text(
-                'shared.rewards.recent_xp_activity'.tr(),
-                style: TextStyle(
-                  fontSize: AppSize.font(16),
-                  fontWeight: FontWeight.w700,
-                  color: textColor,
-                ),
-              ),
-              const Spacer(),
-              GestureDetector(
-                onTap: onViewAll,
-                child: TextButton(
-                  onPressed: () {},
-                  child: Text(
-                    'shared.rewards.all'.tr(),
-                    style: TextStyle(
-                      fontSize: AppSize.font(12),
-                      fontWeight: FontWeight.w600,
-                      color: textColor,
-                    ),
+              Expanded(
+                child: Text(
+                  'shared.rewards.recent_xp_activity'.tr(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: AppSize.font(16),
+                    fontWeight: FontWeight.w700,
+                    color: textColor,
                   ),
                 ),
               ),
             ],
           ),
-          SizedBox(height: AppSize.getHeight(14)),
-          ...activities.map(
-                (a) => _XpActivityRow(activity: a),
-          ),
+          SizedBox(height: AppSize.getHeight(10)),
+          ...activities.map((a) => _XpActivityRow(activity: a)),
         ],
       ),
     );
@@ -92,15 +71,33 @@ class RecentXpActivityCard extends StatelessWidget {
 class _XpActivityRow extends StatelessWidget {
   final XpActivityModel activity;
 
-  const _XpActivityRow({
-    required this.activity,
-  });
+  const _XpActivityRow({required this.activity});
+
+  /// Title -> description -> generic label, so the row is never blank.
+  String _title(BuildContext context) {
+    if (activity.title.trim().isNotEmpty) return activity.title.trim();
+
+    if (activity.description.trim().isNotEmpty) {
+      return activity.description.trim();
+    }
+
+    return context.locale.languageCode == 'ar' ? 'نقاط XP مكتسبة' : 'XP earned';
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final textColor = theme.colorScheme.onSurface;
     final secondaryColor = textColor.withValues(alpha: .6);
+
+    // No icon from the server -> show the purple lightning bolt.
+    final hasIcon = activity.icon.trim().isNotEmpty;
+
+    final iconName = hasIcon ? activity.icon : AppIcons.voltage;
+    final iconColor = hasIcon ? activity.iconColor : AppColors.sportyViolet;
+    final iconBgColor = hasIcon
+        ? activity.iconBgColor
+        : AppColors.sportyViolet.withValues(alpha: .12);
 
     return Padding(
       padding: AppSize.padding(vertical: 8),
@@ -110,13 +107,13 @@ class _XpActivityRow extends StatelessWidget {
             width: AppSize.getSize(42),
             height: AppSize.getSize(42),
             decoration: BoxDecoration(
-              color: activity.iconBgColor,
+              color: iconBgColor,
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
             child: CustomIcon(
-              icon: activity.icon,
-              color: activity.iconColor,
+              icon: iconName,
+              color: iconColor,
               width: AppSize.getSize(20),
               height: AppSize.getSize(20),
             ),
@@ -127,7 +124,7 @@ class _XpActivityRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  activity.title,
+                  _title(context),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -150,10 +147,7 @@ class _XpActivityRow extends StatelessWidget {
             ),
           ),
           Container(
-            padding: AppSize.padding(
-              horizontal: 10,
-              vertical: 5,
-            ),
+            padding: AppSize.padding(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
               color: AppColors.primary.withValues(alpha: .12),
               borderRadius: BorderRadius.circular(20),

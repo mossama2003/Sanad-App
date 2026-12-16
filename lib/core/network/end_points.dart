@@ -8,6 +8,8 @@ String SIGN_UP = 'auth/registration/';
 
 String SIGN_IN = 'auth/login/';
 
+String GOOGLE_SIGN_IN = 'oauth2/';
+
 String GET_USER = 'auth/user/';
 
 String REFRESH_TOKEN = 'auth/token/refresh/';

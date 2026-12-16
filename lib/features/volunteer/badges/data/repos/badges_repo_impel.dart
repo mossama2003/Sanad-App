@@ -1,6 +1,7 @@
 part of 'badges_repo.dart';
 
 class BadgesRepoImpel implements BadgesRepo {
+  @override
   Future<Either<Failure, List<BadgeModel>>> getAllBadges({
     int page = 1,
     int size = 20,

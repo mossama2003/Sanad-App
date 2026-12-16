@@ -20,6 +20,7 @@ import '../cards/social_media_card.dart';
 
 class OrganizationProfileScreen extends StatelessWidget {
   const OrganizationProfileScreen({super.key});
+  static const bool_showDonationsCard = false;
 
   @override
   Widget build(BuildContext context) {
@@ -180,99 +181,27 @@ class OrganizationProfileScreen extends StatelessWidget {
       ),
     ];
 
-    return Column(
-      children: [
-        Row(
-          children: [
+    final visible = <int>[0, 1, if (bool_showDonationsCard) 2, 3];
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < visible.length; i++) ...[
+            if (i > 0) const SizedBox(width: 10),
             Expanded(
               child: _statCard(
                 context,
-                stats[0].$1,
-                stats[0].$2,
-                stats[0].$3,
-                stats[0].$4,
-                stats[0].$5,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _statCard(
-                context,
-                stats[1].$1,
-                stats[1].$2,
-                stats[1].$3,
-                stats[1].$4,
-                stats[1].$5,
+                stats[visible[i]].$1,
+                stats[visible[i]].$2,
+                stats[visible[i]].$3,
+                stats[visible[i]].$4,
+                stats[visible[i]].$5,
               ),
             ),
           ],
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: Stack(
-                  children: [
-                    Opacity(
-                      opacity: 0.65,
-                      child: _statCard(
-                        context,
-                        stats[2].$1,
-                        stats[2].$2,
-                        stats[2].$3,
-                        stats[2].$4,
-                        stats[2].$5,
-                      ),
-                    ),
-
-                    Positioned.fill(
-                      child: IgnorePointer(
-                        child: CustomPaint(painter: _ComingSoonPainter()),
-                      ),
-                    ),
-
-                    Positioned.fill(
-                      child: Center(
-                        child: Transform.rotate(
-                          angle: -0.45,
-                          child: Container(
-                            width: 220,
-                            padding: const EdgeInsets.symmetric(vertical: 7),
-                            color: Colors.black,
-                            alignment: Alignment.center,
-                            child: const Text(
-                              'COMING SOON',
-                              style: TextStyle(
-                                color: Color(0xFFFFD600),
-                                fontSize: 11,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 1.5,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _statCard(
-                context,
-                stats[3].$1,
-                stats[3].$2,
-                stats[3].$3,
-                stats[3].$4,
-                stats[3].$5,
-              ),
-            ),
-          ],
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -596,35 +525,35 @@ class OrganizationProfileScreen extends StatelessWidget {
   }
 }
 
-class _ComingSoonPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    const stripeWidth = 8.0;
-    final paint = Paint()..color = const Color(0xFFFFD600);
-
-    canvas.save();
-
-    canvas.clipRect(Rect.fromLTWH(0, 0, size.width, size.height));
-
-    // Yellow diagonal warning stripes.
-    for (
-      double x = -size.height;
-      x < size.width + size.height;
-      x += stripeWidth * 2
-    ) {
-      final path = Path()
-        ..moveTo(x, 0)
-        ..lineTo(x + stripeWidth, 0)
-        ..lineTo(x + size.height + stripeWidth, size.height)
-        ..lineTo(x + size.height, size.height)
-        ..close();
-
-      canvas.drawPath(path, paint);
-    }
-
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
+// class _ComingSoonPainter extends CustomPainter {
+//   @override
+//   void paint(Canvas canvas, Size size) {
+//     const stripeWidth = 8.0;
+//     final paint = Paint()..color = const Color(0xFFFFD600);
+//
+//     canvas.save();
+//
+//     canvas.clipRect(Rect.fromLTWH(0, 0, size.width, size.height));
+//
+//     // Yellow diagonal warning stripes.
+//     for (
+//       double x = -size.height;
+//       x < size.width + size.height;
+//       x += stripeWidth * 2
+//     ) {
+//       final path = Path()
+//         ..moveTo(x, 0)
+//         ..lineTo(x + stripeWidth, 0)
+//         ..lineTo(x + size.height + stripeWidth, size.height)
+//         ..lineTo(x + size.height, size.height)
+//         ..close();
+//
+//       canvas.drawPath(path, paint);
+//     }
+//
+//     canvas.restore();
+//   }
+//
+//   @override
+//   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+// }

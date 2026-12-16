@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:image_cropper/image_cropper.dart';
+import '../../../../../core/helper/app_image_helper.dart';
 import 'package:sanad_app/features/organization/events/data/models/organization_event_details_model.dart';
 import 'package:sanad_app/features/organization/events/data/params/get_organization_events_param.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -453,41 +453,17 @@ class OrganizationEventsCubit extends Cubit<OrganizationEventsState> {
 
   Future<void> pickEventCover() async {
     try {
-      final picker = ImagePicker();
-
-      final image = await picker.pickImage(
+      final file = await AppImageHelper.pickAndCrop(
         source: ImageSource.gallery,
-        imageQuality: 85,
+        preset: ImageCropPreset.event,
+        cropTitle: 'core.image.crop_event',
       );
 
-      if (image == null) {
+      if (file == null) {
         return;
       }
 
-      final croppedFile = await ImageCropper().cropImage(
-        sourcePath: image.path,
-        aspectRatio: const CropAspectRatio(ratioX: 16, ratioY: 9),
-        compressQuality: 85,
-        uiSettings: [
-          AndroidUiSettings(
-            toolbarTitle: 'Crop Event Cover',
-            lockAspectRatio: true,
-            aspectRatioPresets: [CropAspectRatioPreset.ratio16x9],
-          ),
-          IOSUiSettings(
-            title: 'Crop Event Cover',
-            aspectRatioLockEnabled: true,
-            resetAspectRatioEnabled: false,
-            aspectRatioPresets: [CropAspectRatioPreset.ratio16x9],
-          ),
-        ],
-      );
-
-      if (croppedFile == null) {
-        return;
-      }
-
-      eventCover = File(croppedFile.path);
+      eventCover = file;
 
       removeOldCover = false;
 
@@ -652,6 +628,7 @@ class OrganizationEventsCubit extends Cubit<OrganizationEventsState> {
         events.insert(0, newEvent);
 
         await saveEventsToCache();
+        if (!isClosed) emit(Success());
 
         // ===================== Home =====================
 
@@ -718,35 +695,37 @@ class OrganizationEventsCubit extends Cubit<OrganizationEventsState> {
 
         AppToast.error(failure.errMessage);
       },
-      (_) async {
+      (updated) async {
         loadingAction = null;
 
         final baseEvent =
             events.firstWhereOrNull((e) => e.id == id) ?? editingEvent;
 
         if (baseEvent != null) {
+          // Build the event from the SERVER response so what the user sees
+          // right now is exactly what a refresh would show
+          // (cover is the real network URL, not a local file path).
           final updatedEvent = baseEvent.copyWith(
             status: publish ? 'upcoming' : baseEvent.status,
-            name: eventNameController.text.trim(),
-            description: eventDescriptionController.text.trim(),
-            category: selectedCategory.value == 'Other'
-                ? otherCategoryController.text.trim()
-                : selectedCategory.value,
-            date: getEventDateTime(),
-            spots:
-                int.tryParse(requiredVolunteersController.text) ??
-                baseEvent.spots,
-            skills: selectedSkills.value,
+            name: updated.name,
+            description: updated.description,
+            category: updated.category,
+            date: updated.date,
+            due: updated.due,
+            spots: updated.spots,
+            skills: updated.skills,
+            qr: updated.qr,
+            modified: updated.modified,
+            cover: updated.cover,
             location: {
-              'url': locationLinkController.text.trim(),
-              'description': locationAddressController.text.trim(),
-              'city': selectedCity.value?.nameEn,
-              'state': selectedGov.value?.nameEn,
+              'url': updated.locationUrl,
+              'description': updated.locationDescription,
+              'city': updated.locationCity,
+              'state': updated.locationState,
             },
-            cover: eventCover != null
-                ? eventCover!.path
-                : (removeOldCover ? null : baseEvent.cover),
           );
+
+          editingEvent = updatedEvent;
 
           final index = events.indexWhere((e) => e.id == id);
 
@@ -761,11 +740,17 @@ class OrganizationEventsCubit extends Cubit<OrganizationEventsState> {
           }
         }
 
+        // IMPORTANT: leave the Loading state so every screen that listens
+        // to this cubit rebuilds with the updated list.
+        if (!isClosed) emit(Success());
+
         AppToast.success(
           'organization.create_edit_event.event_updated_successfully'.tr(),
         );
 
         AppNavigator.pop();
+
+        _refreshHomeInBackground();
       },
     );
   }
@@ -805,8 +790,26 @@ class OrganizationEventsCubit extends Cubit<OrganizationEventsState> {
         AppToast.success(
           'organization.events.event_published_successfully'.tr(),
         );
+
+        _refreshHomeInBackground();
       },
     );
+  }
+
+  // ===================== Refresh Home =====================
+
+  /// Silently re-syncs the organization home (counts + lists) with the server
+  /// after an event changes. The local update has already been applied, so the
+  /// UI is instant; this only reconciles anything we cannot compute locally
+  /// (e.g. a published draft moving into the active events list).
+  void _refreshHomeInBackground() {
+    final home = homeCubit;
+
+    if (home == null || home.isClosed || home.home == null) {
+      return;
+    }
+
+    unawaited(home.getOrganizationHome());
   }
 
   // ===================== Hive Cache =====================
@@ -922,6 +925,8 @@ class OrganizationEventsCubit extends Cubit<OrganizationEventsState> {
         events.removeWhere((event) => event.id == id);
 
         await saveEventsToCache();
+
+        await homeCubit?.removeHomeEvent(id);
 
         emit(Success());
 

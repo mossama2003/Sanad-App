@@ -6,10 +6,11 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:image_cropper/image_cropper.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../../../../../core/helper/app_image_helper.dart';
 
 import '../../../../../core/helper/app_toast.dart';
-import '../../../../../core/style/app_colors.dart';
 import '../../data/models/emergency_model.dart';
 import '../../data/params/emergency_param.dart';
 import '../../data/repos/emergency_repo.dart';
@@ -123,20 +124,34 @@ class EmergencyCubit extends Cubit<EmergencyState> {
   double? latitude;
   double? longitude;
 
+  /// URL مُدخَل يدوياً بواسطة المستخدم (بديل GPS)
+  String? manualLocationUrl;
+
   bool isLocating = false;
 
+  /// يُعتبر الموقع محدداً إذا:
+  /// 1. تم اختيار GPS (latitude + longitude)
+  /// 2. أو تم إدخال URL يدوياً
+  /// 3. أو يوجد موقع محفوظ في الطوارئ المُعدَّلة
   bool get hasLocation =>
-      latitude != null && longitude != null ||
+      (latitude != null && longitude != null) ||
+      (manualLocationUrl?.isNotEmpty ?? false) ||
       (editingEmergency?.location?.url.isNotEmpty ?? false);
 
   String? get locationUrl {
+    // 1. إحداثيات GPS
     if (latitude != null && longitude != null) {
       return 'https://www.google.com/maps/search/?api=1'
           '&query=$latitude,$longitude';
     }
 
-    final existingUrl = editingEmergency?.location?.url;
+    // 2. URL يدوي
+    if (manualLocationUrl != null && manualLocationUrl!.isNotEmpty) {
+      return manualLocationUrl;
+    }
 
+    // 3. URL محفوظ في الطوارئ المُعدَّلة
+    final existingUrl = editingEmergency?.location?.url;
     if (existingUrl != null && existingUrl.isNotEmpty) {
       return existingUrl;
     }
@@ -182,12 +197,8 @@ class EmergencyCubit extends Cubit<EmergencyState> {
 
       latitude = position.latitude;
       longitude = position.longitude;
-
-      debugPrint('========== EMERGENCY LOCATION ==========');
-      debugPrint('Latitude: $latitude');
-      debugPrint('Longitude: $longitude');
-      debugPrint('URL: $locationUrl');
-      debugPrint('========================================');
+      // إذا كان هناك URL يدوي سابق، نمسحه لأن GPS أولوية
+      manualLocationUrl = null;
     } on TimeoutException {
       AppToast.error('shared.emergency.location_failed'.tr());
     } catch (e, stackTrace) {
@@ -247,36 +258,14 @@ class EmergencyCubit extends Cubit<EmergencyState> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text('You can upload a maximum of $max $type.'),
+          content: Text(
+            'shared.cases.upload_max'.tr(
+              namedArgs: {'max': '$max', 'type': type},
+            ),
+          ),
           behavior: SnackBarBehavior.floating,
         ),
       );
-  }
-
-  // ============================================================
-  // Crop Image
-  // ============================================================
-
-  Future<File?> _cropImage(String sourcePath) async {
-    final croppedFile = await ImageCropper().cropImage(
-      sourcePath: sourcePath,
-      compressQuality: 85,
-      uiSettings: [
-        AndroidUiSettings(
-          toolbarTitle: 'shared.emergency.reports.crop_image'.tr(),
-          toolbarColor: AppColors.primary,
-          toolbarWidgetColor: Colors.white,
-          initAspectRatio: CropAspectRatioPreset.original,
-          lockAspectRatio: false,
-        ),
-        IOSUiSettings(
-          title: 'shared.emergency.reports.crop_image'.tr(),
-          aspectRatioLockEnabled: false,
-        ),
-      ],
-    );
-
-    return croppedFile == null ? null : File(croppedFile.path);
   }
 
   // ============================================================
@@ -295,46 +284,17 @@ class EmergencyCubit extends Cubit<EmergencyState> {
       return;
     }
 
-    final result = await FilePicker.pickFiles(
-      type: FileType.image,
-      allowMultiple: true,
+    final file = await AppImageHelper.pickAndCrop(
+      source: ImageSource.gallery,
+      preset: ImageCropPreset.free,
     );
 
-    if (result.isEmpty) return;
+    if (file == null) return;
 
-    final validFiles = result
-        .where((file) => file.path != null)
-        .take(remaining)
-        .toList();
-
-    final totalValidFiles = result.where((file) => file.path != null).length;
-
-    if (totalValidFiles > validFiles.length && context.mounted) {
-      _showAttachmentLimitMessage(
-        context,
-        type: 'photos',
-        max: maxEmergencyPhotos,
-      );
+    if (emergencyPhotos.length < maxEmergencyPhotos - existingPhotos.length) {
+      emergencyPhotos.add(file);
+      emit(EmergencyFormChanged());
     }
-
-    for (final file in validFiles) {
-      if (!context.mounted) return;
-
-      final cropped = await _cropImage(file.path!);
-
-      if (cropped != null) {
-        emergencyPhotos.add(cropped);
-      }
-    }
-
-    if (emergencyPhotos.length > maxEmergencyPhotos - existingPhotos.length) {
-      emergencyPhotos.removeRange(
-        maxEmergencyPhotos - existingPhotos.length,
-        emergencyPhotos.length,
-      );
-    }
-
-    emit(EmergencyFormChanged());
   }
 
   // ============================================================
@@ -376,8 +336,13 @@ class EmergencyCubit extends Cubit<EmergencyState> {
       );
     }
 
-    supportingDocuments.addAll(validFiles.map((file) => File(file.path!)));
+    final processedFiles = await AppImageHelper.cropPickedFiles(
+      validFiles.map((file) => File(file.path!)).toList(),
+    );
 
+    if (isClosed) return;
+
+    supportingDocuments.addAll(processedFiles);
     emit(EmergencyFormChanged());
   }
 
@@ -409,14 +374,12 @@ class EmergencyCubit extends Cubit<EmergencyState> {
 
   void removeNewPhoto(int index) {
     if (index < 0 || index >= emergencyPhotos.length) return;
-
     emergencyPhotos.removeAt(index);
     emit(EmergencyFormChanged());
   }
 
   void removeNewDocument(int index) {
     if (index < 0 || index >= supportingDocuments.length) return;
-
     supportingDocuments.removeAt(index);
     emit(EmergencyFormChanged());
   }
@@ -467,6 +430,7 @@ class EmergencyCubit extends Cubit<EmergencyState> {
 
     final location = emergency.location;
     if (location != null) {
+      // ملء حقل اسم/وصف الموقع
       locationController.text = location.description;
 
       final coordinates = emergency.coordinates;
@@ -479,6 +443,11 @@ class EmergencyCubit extends Cubit<EmergencyState> {
         longitude = double.tryParse(
           '${coordinates['longitude'] ?? coordinates['lng'] ?? ''}',
         );
+      }
+
+      // إذا لم نجد إحداثيات لكن يوجد URL نحفظه كـ manualLocationUrl
+      if ((latitude == null || longitude == null) && location.url.isNotEmpty) {
+        manualLocationUrl = location.url;
       }
     }
 
@@ -512,7 +481,6 @@ class EmergencyCubit extends Cubit<EmergencyState> {
 
   String? get selectedFormBloodType {
     final value = selectedBloodType.value;
-
     return value == null || value == 'Any' ? null : value;
   }
 
@@ -544,7 +512,9 @@ class EmergencyCubit extends Cubit<EmergencyState> {
         volunteers: int.tryParse(volunteersController.text.trim()),
         skills: selectedSkills.toList(),
         certifications: certifications,
-        locationDescription: locationController.text.trim(),
+        locationDescription: locationController.text.trim().isNotEmpty
+            ? locationController.text.trim()
+            : null,
         locationUrl: locationUrl ?? emergency.location?.url,
         bloodType: selectedFormBloodType,
         attachments: paramAttachments,
@@ -563,7 +533,9 @@ class EmergencyCubit extends Cubit<EmergencyState> {
       volunteers: int.tryParse(volunteersController.text.trim()),
       skills: selectedSkills.toList(),
       certifications: certifications,
-      locationDescription: locationController.text.trim(),
+      locationDescription: locationController.text.trim().isNotEmpty
+          ? locationController.text.trim()
+          : null,
       locationUrl: locationUrl,
       bloodType: selectedFormBloodType,
       attachments: paramAttachments,
@@ -775,7 +747,6 @@ class EmergencyCubit extends Cubit<EmergencyState> {
             attachment,
           ) {
             final attachmentId = attachment.id;
-
             return attachmentId == null || !deletedIds.contains(attachmentId);
           }).toList();
 
@@ -874,6 +845,7 @@ class EmergencyCubit extends Cubit<EmergencyState> {
 
     latitude = null;
     longitude = null;
+    manualLocationUrl = null;
 
     emergencyPhotos.clear();
     supportingDocuments.clear();

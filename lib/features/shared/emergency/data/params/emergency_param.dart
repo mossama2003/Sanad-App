@@ -45,10 +45,9 @@ class CreateEmergencyParam {
 
   final List<File> attachments;
 
-  // Additional information sent inside info.
+  // All optional fields are sent inside the info JSON object.
   Map<String, dynamic> get _info => {
-    if (note != null && note!.trim().isNotEmpty) 'note': note!.trim(),
-    if (active != null) 'active': active,
+    if (skills.isNotEmpty) 'required_skills': skills,
     if (bloodType != null && bloodType!.trim().isNotEmpty)
       'blood_type': bloodType!.trim(),
   };
@@ -76,13 +75,9 @@ class CreateEmergencyParam {
       if (locationUrl?.trim().isNotEmpty == true)
         'location_url': locationUrl!.trim(),
 
-      if (info.isNotEmpty) 'info': info,
+      // Send info as JSON string when it has content.
+      if (info.isNotEmpty) 'info': jsonEncode(info),
     });
-
-    // Skills: skills[0], skills[1], ...
-    for (var i = 0; i < skills.length; i++) {
-      formData.fields.add(MapEntry('skills[$i]', skills[i]));
-    }
 
     // Certifications: certifications[0], certifications[1], ...
     for (var i = 0; i < certifications.length; i++) {
@@ -103,16 +98,6 @@ class CreateEmergencyParam {
         ),
       );
     }
-
-    // Debug request fields.
-    debugPrint('========== EMERGENCY FORM DATA ==========');
-    for (final field in formData.fields) {
-      debugPrint('${field.key}: ${field.value}');
-    }
-    for (final file in formData.files) {
-      debugPrint('${file.key}: ${file.value.filename}');
-    }
-    debugPrint('=========================================');
 
     return formData;
   }
@@ -157,23 +142,23 @@ class UpdateEmergencyParam {
   });
 
   /// Creates a parameter object for updating the status only.
-  const UpdateEmergencyParam.statusOnly({
-    required bool this.active,
-  })  : name = null,
-        description = null,
-        category = null,
-        urgency = null,
-        contactPhone = null,
-        volunteers = null,
-        skills = null,
-        certifications = null,
-        locationDescription = null,
-        locationUrl = null,
-        bloodType = null,
-        attachments = null,
-        deletedAttachmentIds = null;
+  const UpdateEmergencyParam.statusOnly({required bool this.active})
+    : name = null,
+      description = null,
+      category = null,
+      urgency = null,
+      contactPhone = null,
+      volunteers = null,
+      skills = null,
+      certifications = null,
+      locationDescription = null,
+      locationUrl = null,
+      bloodType = null,
+      attachments = null,
+      deletedAttachmentIds = null;
 
   Map<String, dynamic> get _info => {
+    if (skills != null && skills!.isNotEmpty) 'required_skills': skills,
     if (bloodType != null && bloodType!.trim().isNotEmpty)
       'blood_type': bloodType!.trim(),
   };
@@ -200,22 +185,12 @@ class UpdateEmergencyParam {
     addField('location_url', locationUrl?.trim());
 
     if (volunteers != null) {
-      formData.fields.add(
-        MapEntry('volunteers', volunteers.toString()),
-      );
+      formData.fields.add(MapEntry('volunteers', volunteers.toString()));
     }
 
     // ============================================================
-    // Skills
+    // Skills are now sent inside info as required_skills.
     // ============================================================
-
-    if (skills != null) {
-      for (var i = 0; i < skills!.length; i++) {
-        formData.fields.add(
-          MapEntry('skills[$i]', skills![i]),
-        );
-      }
-    }
 
     // ============================================================
     // Certifications
@@ -223,9 +198,7 @@ class UpdateEmergencyParam {
 
     if (certifications != null) {
       for (var i = 0; i < certifications!.length; i++) {
-        formData.fields.add(
-          MapEntry('certifications[$i]', certifications![i]),
-        );
+        formData.fields.add(MapEntry('certifications[$i]', certifications![i]));
       }
     }
 
@@ -236,9 +209,7 @@ class UpdateEmergencyParam {
     final info = _info;
 
     if (info.isNotEmpty) {
-      formData.fields.add(
-        MapEntry('info', jsonEncode(info)),
-      );
+      formData.fields.add(MapEntry('info', jsonEncode(info)));
     }
 
     // ============================================================
@@ -246,9 +217,7 @@ class UpdateEmergencyParam {
     // ============================================================
 
     if (active != null) {
-      formData.fields.add(
-        MapEntry('active', active.toString()),
-      );
+      formData.fields.add(MapEntry('active', active.toString()));
     }
 
     // ============================================================
@@ -258,9 +227,7 @@ class UpdateEmergencyParam {
     final uniqueDeletedIds = deletedAttachmentIds?.toSet().toList() ?? [];
 
     for (final id in uniqueDeletedIds) {
-      formData.fields.add(
-        MapEntry('deleted_attachments', id.toString()),
-      );
+      formData.fields.add(MapEntry('deleted_attachments', id.toString()));
     }
 
     // ============================================================
@@ -273,9 +240,7 @@ class UpdateEmergencyParam {
       final file = newAttachments[i];
 
       if (!await file.exists()) {
-        debugPrint(
-          'Skipping missing emergency attachment: ${file.path}',
-        );
+        debugPrint('Skipping missing emergency attachment: ${file.path}');
         continue;
       }
 
@@ -289,26 +254,6 @@ class UpdateEmergencyParam {
         ),
       );
     }
-
-    // ============================================================
-    // Debug
-    // ============================================================
-
-    debugPrint('========== UPDATE EMERGENCY FORM DATA ==========');
-
-    for (final field in formData.fields) {
-      debugPrint('${field.key}: ${field.value}');
-    }
-
-    for (final file in formData.files) {
-      debugPrint(
-        'NEW FILE => ${file.key}: ${file.value.filename}',
-      );
-    }
-
-    debugPrint('New files count: ${formData.files.length}');
-    debugPrint('Deleted attachment IDs: $uniqueDeletedIds');
-    debugPrint('================================================');
 
     return formData;
   }

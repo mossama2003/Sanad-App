@@ -78,6 +78,7 @@ class ServerFailure extends Failure {
     if (response.statusCode == 401) {
       CacheHelper.remove('token');
     }
+
     if (data is Map) {
       final message = data['message'];
       if (message != null && message.toString().trim().isNotEmpty) {

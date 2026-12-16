@@ -4,8 +4,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../../../core/shared/widgets/custom_button.dart';
 import '../../../../../core/shared/dialogs/confirm_dialog.dart';
@@ -72,7 +72,7 @@ class EmergencyDetailsDialog extends StatelessWidget {
     }
   }
 
-  Future<void> _share(EmergencyModel e) async {
+  void _share(EmergencyModel e) {
     final buffer = StringBuffer()
       ..writeln(e.name)
       ..writeln(e.description);
@@ -91,9 +91,9 @@ class EmergencyDetailsDialog extends StatelessWidget {
       buffer.writeln(e.contactPhone);
     }
 
-    await Clipboard.setData(ClipboardData(text: buffer.toString().trim()));
-
-    AppToast.success('shared.emergency.card.copied'.tr());
+    SharePlus.instance.share(
+      ShareParams(text: buffer.toString().trim(), subject: e.name),
+    );
   }
 
   // ============================================================
@@ -112,15 +112,26 @@ class EmergencyDetailsDialog extends StatelessWidget {
   }
 
   // ============================================================
-  // Toggle Completed Status
+  // Complete Emergency (one-way — active → inactive only)
   // ============================================================
 
-  Future<void> _setEmergencyCompleted(
-    BuildContext context,
-    EmergencyModel e,
-    bool completed,
-  ) async {
-    final param = UpdateEmergencyParam.statusOnly(active: !completed);
+  Future<void> _confirmComplete(BuildContext context, EmergencyModel e) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => ConfirmDialog(
+        title: 'shared.emergency.card.complete_title'.tr(),
+        message: 'shared.emergency.card.complete_message'.tr(),
+        confirmText: 'shared.emergency.card.complete_confirm'.tr(),
+        cancelText: 'shared.emergency.card.delete_cancel'.tr(),
+        isDestructive: false,
+        onConfirm: () {},
+      ),
+    );
+
+    if (confirmed != true) return;
+    if (!context.mounted) return;
+
+    final param = UpdateEmergencyParam.statusOnly(active: false);
 
     final success = await emergencyCubit.updateEmergency(
       e.id,
@@ -244,7 +255,6 @@ class EmergencyDetailsDialog extends StatelessWidget {
             borderRadius: BorderRadius.circular(24),
           ),
 
-          // Fixed dialog height; no vertical scrolling.
           child: SizedBox(
             height: MediaQuery.sizeOf(context).height * 0.85,
             child: Column(
@@ -329,7 +339,7 @@ class EmergencyDetailsDialog extends StatelessWidget {
                 ),
 
                 // ==================================================
-                // Fixed Content Area — No ScrollView
+                // Fixed Content Area
                 // ==================================================
                 Expanded(
                   child: LayoutBuilder(
@@ -526,10 +536,41 @@ class EmergencyDetailsDialog extends StatelessWidget {
 
                                   SizedBox(height: AppSize.getHeight(10)),
 
-                                  EmergencyProgressBar(
-                                    progress: e.progress,
-                                    color: urgencyColor,
-                                    height: AppSize.getHeight(8),
+                                  Builder(
+                                    builder: (ctx) {
+                                      final barHeight = AppSize.getHeight(8);
+                                      final trackColor =
+                                          Theme.of(ctx).brightness ==
+                                              Brightness.dark
+                                          ? Colors.white.withValues(alpha: .1)
+                                          : Colors.black.withValues(alpha: .08);
+                                      return ClipRRect(
+                                        borderRadius: BorderRadius.circular(
+                                          barHeight,
+                                        ),
+                                        child: TweenAnimationBuilder<double>(
+                                          tween: Tween<double>(
+                                            begin: 0,
+                                            end: e.progress.clamp(0.0, 1.0),
+                                          ),
+                                          duration: const Duration(
+                                            milliseconds: 700,
+                                          ),
+                                          curve: Curves.easeOutCubic,
+                                          builder: (context, value, _) {
+                                            return LinearProgressIndicator(
+                                              value: value,
+                                              minHeight: barHeight,
+                                              backgroundColor: trackColor,
+                                              valueColor:
+                                                  AlwaysStoppedAnimation<Color>(
+                                                    urgencyColor,
+                                                  ),
+                                            );
+                                          },
+                                        ),
+                                      );
+                                    },
                                   ),
 
                                   // Phone
@@ -577,7 +618,7 @@ class EmergencyDetailsDialog extends StatelessWidget {
 
                                   SizedBox(height: AppSize.getHeight(16)),
 
-                                  // Join + Location
+                                  // Join + Location (Volunteer)
                                   if (showActions)
                                     Row(
                                       children: [
@@ -651,156 +692,147 @@ class EmergencyDetailsDialog extends StatelessWidget {
                                       ],
                                     ),
 
-                                  // Owner Actions
+                                  // ====================================================
+                                  // Owner Actions: Share + Edit + Delete + Complete tile
+                                  // ====================================================
                                   if (isOwner) ...[
-                                    Container(
-                                      padding: AppSize.padding(all: 10),
-                                      decoration: BoxDecoration(
-                                        color: theme
-                                            .colorScheme
-                                            .surfaceContainerHighest
-                                            .withValues(alpha: .45),
-                                        borderRadius: BorderRadius.circular(14),
+                                    // Complete tile (one-way: active → inactive only)
+                                    if (e.active)
+                                      _CompleteStatusTile(
+                                        urgencyColor: urgencyColor,
+                                        textColor: textColor,
+                                        secondaryColor: secondaryColor,
+                                        onConfirm: () =>
+                                            _confirmComplete(context, e),
+                                      )
+                                    else
+                                      _CompletedBanner(
+                                        textColor: textColor,
+                                        secondaryColor: secondaryColor,
                                       ),
-                                      child: Row(
-                                        children: [
-                                          Icon(
-                                            e.active
-                                                ? Icons
-                                                      .radio_button_unchecked_rounded
-                                                : Icons.check_circle_rounded,
-                                            color: e.active
-                                                ? urgencyColor
-                                                : Colors.green,
-                                            size: AppSize.getSize(22),
-                                          ),
-                                          SizedBox(width: AppSize.getWidth(10)),
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  'shared.emergency.card.completed'
-                                                      .tr(),
-                                                  style: TextStyle(
-                                                    color: textColor,
-                                                    fontSize: AppSize.font(14),
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
-                                                ),
-                                                SizedBox(
-                                                  height: AppSize.getHeight(2),
-                                                ),
-                                                Text(
-                                                  e.active
-                                                      ? 'shared.emergency.card.mark_completed'
-                                                            .tr()
-                                                      : 'shared.emergency.card.completed_message'
-                                                            .tr(),
-                                                  style: TextStyle(
-                                                    color: secondaryColor,
-                                                    fontSize: AppSize.font(11),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          Switch.adaptive(
-                                            value: !e.active,
-                                            activeTrackColor: Colors.green,
-                                            onChanged: (completed) {
-                                              _setEmergencyCompleted(
-                                                context,
-                                                e,
-                                                completed,
-                                              );
-                                            },
-                                          ),
-                                        ],
-                                      ),
-                                    ),
 
                                     SizedBox(height: AppSize.getHeight(15)),
 
+                                    // Share + Edit + Delete row
                                     Row(
                                       children: [
-                                        Expanded(
-                                          child: CustomButton(
-                                            title:
-                                                'shared.emergency.card.manage'
-                                                    .tr(),
-                                            height: AppSize.getHeight(40),
-                                            icon: AppIcons.edit,
-                                            iconSize: AppSize.getSize(18),
-                                            bgColor: AppColors.primary,
-                                            textColor: AppColors.white,
-                                            onTap: () =>
-                                                _editEmergency(context, e),
+                                        // Share icon button
+                                        InkWell(
+                                          borderRadius: BorderRadius.circular(
+                                            30,
+                                          ),
+                                          onTap: () => _share(e),
+                                          child: Container(
+                                            width: AppSize.getWidth(42),
+                                            height: AppSize.getHeight(42),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.primary
+                                                  .withValues(alpha: 0.1),
+                                              shape: BoxShape.circle,
+                                            ),
+                                            alignment: Alignment.center,
+                                            child: CustomIcon(
+                                              icon: AppIcons.share,
+                                              color: AppColors.primary,
+                                              width: AppSize.getSize(18),
+                                              height: AppSize.getSize(18),
+                                            ),
                                           ),
                                         ),
-                                        SizedBox(width: AppSize.getWidth(10)),
-                                        Expanded(
-                                          child: CustomButton(
-                                            title:
-                                                'shared.emergency.card.delete'
-                                                    .tr(),
-                                            height: AppSize.getHeight(40),
-                                            icon: AppIcons.delete,
-                                            iconSize: AppSize.getSize(18),
-                                            borderColor: AppColors.red,
-                                            bgColor: Colors.transparent,
-                                            textColor: AppColors.red,
-                                            onTap: () =>
-                                                _deleteEmergency(context, e),
+                                        SizedBox(width: AppSize.getWidth(8)),
+
+                                        // Edit button (expanded)
+                                        if (e.active)
+                                          Expanded(
+                                            child: CustomButton(
+                                              title:
+                                                  'shared.emergency.card.manage'
+                                                      .tr(),
+                                              height: AppSize.getHeight(42),
+                                              icon: AppIcons.edit,
+                                              iconSize: AppSize.getSize(18),
+                                              bgColor: AppColors.primary,
+                                              textColor: AppColors.white,
+                                              onTap: () =>
+                                                  _editEmergency(context, e),
+                                            ),
+                                          ),
+
+                                        if (e.active)
+                                          SizedBox(width: AppSize.getWidth(8)),
+
+                                        // Delete icon button
+                                        InkWell(
+                                          borderRadius: BorderRadius.circular(
+                                            30,
+                                          ),
+                                          onTap: () =>
+                                              _deleteEmergency(context, e),
+                                          child: Container(
+                                            width: AppSize.getWidth(42),
+                                            height: AppSize.getHeight(42),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.red.withValues(
+                                                alpha: 0.1,
+                                              ),
+                                              shape: BoxShape.circle,
+                                            ),
+                                            alignment: Alignment.center,
+                                            child: CustomIcon(
+                                              icon: AppIcons.delete,
+                                              color: AppColors.red,
+                                              width: AppSize.getSize(18),
+                                              height: AppSize.getSize(18),
+                                            ),
                                           ),
                                         ),
                                       ],
                                     ),
                                   ],
 
-                                  // Share
-                                  SizedBox(
-                                    height: AppSize.getHeight(
-                                      showActions || isOwner ? 8 : 0,
+                                  // Share button (non-owner)
+                                  if (!isOwner) ...[
+                                    SizedBox(
+                                      height: AppSize.getHeight(
+                                        showActions ? 8 : 0,
+                                      ),
                                     ),
-                                  ),
-
-                                  Center(
-                                    child: InkWell(
-                                      borderRadius: BorderRadius.circular(12),
-                                      onTap: () => _share(e),
-                                      child: Padding(
-                                        padding: AppSize.padding(
-                                          horizontal: 16,
-                                          vertical: 8,
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            CustomIcon(
-                                              icon: AppIcons.share,
-                                              color: textColor,
-                                              width: AppSize.getSize(16),
-                                              height: AppSize.getSize(16),
-                                            ),
-                                            SizedBox(
-                                              width: AppSize.getWidth(8),
-                                            ),
-                                            Text(
-                                              'shared.emergency.card.share'
-                                                  .tr(),
-                                              style: TextStyle(
-                                                fontSize: AppSize.font(15),
-                                                fontWeight: FontWeight.w500,
+                                    Center(
+                                      child: InkWell(
+                                        borderRadius: BorderRadius.circular(12),
+                                        onTap: () => _share(e),
+                                        child: Padding(
+                                          padding: AppSize.padding(
+                                            horizontal: 16,
+                                            vertical: 8,
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              CustomIcon(
+                                                icon: AppIcons.share,
                                                 color: textColor,
+                                                width: AppSize.getSize(16),
+                                                height: AppSize.getSize(16),
                                               ),
-                                            ),
-                                          ],
+                                              SizedBox(
+                                                width: AppSize.getWidth(8),
+                                              ),
+                                              Text(
+                                                'shared.emergency.card.share'
+                                                    .tr(),
+                                                style: TextStyle(
+                                                  fontSize: AppSize.font(15),
+                                                  fontWeight: FontWeight.w500,
+                                                  color: textColor,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
+                                  ],
                                 ],
                               ),
                             ),
@@ -818,6 +850,141 @@ class EmergencyDetailsDialog extends StatelessWidget {
     );
   }
 }
+
+// ============================================================================
+// Complete Status Tile (one-way — tap to confirm, then lock)
+// ============================================================================
+
+class _CompleteStatusTile extends StatelessWidget {
+  const _CompleteStatusTile({
+    required this.urgencyColor,
+    required this.textColor,
+    required this.secondaryColor,
+    required this.onConfirm,
+  });
+
+  final Color urgencyColor;
+  final Color textColor;
+  final Color secondaryColor;
+  final VoidCallback onConfirm;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: onConfirm,
+      child: Container(
+        padding: AppSize.padding(all: 12),
+        decoration: BoxDecoration(
+          color: Theme.of(
+            context,
+          ).colorScheme.surfaceContainerHighest.withValues(alpha: .45),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              Icons.radio_button_unchecked_rounded,
+              color: urgencyColor,
+              size: AppSize.getSize(22),
+            ),
+            SizedBox(width: AppSize.getWidth(10)),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'shared.emergency.card.complete_title'.tr(),
+                    style: TextStyle(
+                      color: textColor,
+                      fontSize: AppSize.font(14),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  SizedBox(height: AppSize.getHeight(2)),
+                  Text(
+                    'shared.emergency.card.complete_tap_hint'.tr(),
+                    style: TextStyle(
+                      color: secondaryColor,
+                      fontSize: AppSize.font(11),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: secondaryColor,
+              size: AppSize.getSize(20),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// Completed Banner (read-only — shown after emergency is marked complete)
+// ============================================================================
+
+class _CompletedBanner extends StatelessWidget {
+  const _CompletedBanner({
+    required this.textColor,
+    required this.secondaryColor,
+  });
+
+  final Color textColor;
+  final Color secondaryColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: AppSize.padding(all: 12),
+      decoration: BoxDecoration(
+        color: Colors.green.withValues(alpha: .1),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.check_circle_rounded,
+            color: Colors.green,
+            size: AppSize.getSize(22),
+          ),
+          SizedBox(width: AppSize.getWidth(10)),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'shared.emergency.card.locked'.tr(),
+                  style: TextStyle(
+                    color: textColor,
+                    fontSize: AppSize.font(14),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                SizedBox(height: AppSize.getHeight(2)),
+                Text(
+                  'shared.emergency.card.completed_message'.tr(),
+                  style: TextStyle(
+                    color: secondaryColor,
+                    fontSize: AppSize.font(11),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// Image Carousel
+// ============================================================================
 
 class _EmergencyDetailsImageCarousel extends StatefulWidget {
   const _EmergencyDetailsImageCarousel({
@@ -947,7 +1114,7 @@ class _EmergencyDetailsImageCarouselState
               fit: BoxFit.cover,
               width: double.infinity,
               height: double.infinity,
-              placeholder: (_, __) {
+              placeholder: (_, _) {
                 return Container(
                   color: widget.fallbackColor.withValues(alpha: .12),
                   alignment: Alignment.center,
@@ -961,7 +1128,7 @@ class _EmergencyDetailsImageCarouselState
                   ),
                 );
               },
-              errorWidget: (_, __, ___) {
+              errorWidget: (_, _, _) {
                 return Container(
                   color: widget.fallbackColor.withValues(alpha: .12),
                   alignment: Alignment.center,

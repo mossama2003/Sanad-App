@@ -1,3 +1,6 @@
+/// مستويات الإشعار القادمة من الباكيند عبر حقل "level"
+enum NotificationLevel { danger, warning, info, success, unknown }
+
 enum NotificationEnums { badge, xp, urgentCase, event, general }
 
 class NotificationModel {
@@ -43,6 +46,23 @@ class NotificationModel {
     );
   }
 
+  /// مستوى الإشعار المُحدَّد من الباكيند (danger / warning / info / success).
+  NotificationLevel get notificationLevel {
+    switch (level.trim().toLowerCase()) {
+      case 'danger':
+        return NotificationLevel.danger;
+      case 'warning':
+        return NotificationLevel.warning;
+      case 'info':
+        return NotificationLevel.info;
+      case 'success':
+        return NotificationLevel.success;
+      default:
+        return NotificationLevel.unknown;
+    }
+  }
+
+  /// نوع الإشعار المستنتج من بيانات "data" (للتوافق مع الكود القديم).
   NotificationEnums get type {
     final category =
         (data['category'] ?? data['type'] ?? data['notification_type'])

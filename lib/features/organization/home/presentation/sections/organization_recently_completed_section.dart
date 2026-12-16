@@ -56,139 +56,139 @@ class OrganizationRecentlyCompletedSection extends StatelessWidget {
             ),
           )
         else
-          ListView.builder(
-            itemCount: events.length,
+          // A plain Column (instead of a nested, shrink-wrapped ListView)
+          // keeps this section inside the parent scroll view's layout
+          // and avoids nested-scrollable layout/paint glitches.
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
 
-            shrinkWrap: true,
+            children: [
+              for (final event in events)
+                Padding(
+                  key: ValueKey('recent_completed_${event.id}'),
 
-            physics: const NeverScrollableScrollPhysics(),
+                  padding: AppSize.padding(bottom: 12),
 
-            itemBuilder: (context, index) {
-              final event = events[index];
+                  child: Container(
+                    width: double.infinity,
 
-              return Padding(
-                padding: AppSize.padding(bottom: 12),
+                    padding: AppSize.padding(all: 14),
 
-                child: Container(
-                  width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: theme.cardColor,
 
-                  padding: AppSize.padding(all: 14),
+                      borderRadius: BorderRadius.circular(16),
 
-                  decoration: BoxDecoration(
-                    color: theme.cardColor,
-
-                    borderRadius: BorderRadius.circular(16),
-
-                    border: Border.all(
-                      color: theme.colorScheme.onSurface.withValues(
-                        alpha: isDark ? .12 : .08,
+                      border: Border.all(
+                        color: theme.colorScheme.onSurface.withValues(
+                          alpha: isDark ? .12 : .08,
+                        ),
                       ),
+
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(
+                            alpha: isDark ? .35 : .08,
+                          ),
+
+                          blurRadius: 8,
+                        ),
+                      ],
                     ),
 
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(
-                          alpha: isDark ? .35 : .08,
-                        ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: AppSize.getWidth(40),
 
-                        blurRadius: 8,
-                      ),
-                    ],
-                  ),
+                          height: AppSize.getHeight(40),
 
-                  child: Row(
-                    children: [
-                      Container(
-                        width: AppSize.getWidth(40),
-
-                        height: AppSize.getHeight(40),
-
-                        decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(
-                            alpha: isDark ? .18 : .12,
-                          ),
-
-                          shape: BoxShape.circle,
-                        ),
-
-                        child: Center(
-                          child: CustomIcon(
-                            icon: AppIcons.check,
-
-                            color: AppColors.primary,
-
-                            width: AppSize.getSize(20),
-
-                            height: AppSize.getSize(20),
-                          ),
-                        ),
-                      ),
-
-                      SizedBox(width: AppSize.getWidth(12)),
-
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-
-                          children: [
-                            Text(
-                              event.name,
-
-                              maxLines: 1,
-
-                              overflow: TextOverflow.ellipsis,
-
-                              style: TextStyle(
-                                fontSize: AppSize.font(15),
-
-                                fontWeight: FontWeight.w600,
-
-                                color: theme.colorScheme.onSurface,
-                              ),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withValues(
+                              alpha: isDark ? .18 : .12,
                             ),
 
-                            SizedBox(height: AppSize.getHeight(3)),
+                            shape: BoxShape.circle,
+                          ),
 
-                            Text(
-                              DateFormat(
-                                'MMM dd, yyyy',
-                                'en',
-                              ).format(event.date),
+                          child: Center(
+                            child: CustomIcon(
+                              icon: AppIcons.check,
 
-                              style: TextStyle(
-                                fontSize: AppSize.font(12),
+                              color: AppColors.primary,
 
-                                fontWeight: FontWeight.w400,
+                              width: AppSize.getSize(20),
 
-                                color: theme.colorScheme.onSurface.withValues(
-                                  alpha: .55,
+                              height: AppSize.getSize(20),
+                            ),
+                          ),
+                        ),
+
+                        SizedBox(width: AppSize.getWidth(12)),
+
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+
+                            children: [
+                              Text(
+                                event.name,
+
+                                maxLines: 1,
+
+                                overflow: TextOverflow.ellipsis,
+
+                                style: TextStyle(
+                                  fontSize: AppSize.font(15),
+
+                                  fontWeight: FontWeight.w600,
+
+                                  color: theme.colorScheme.onSurface,
                                 ),
                               ),
-                            ),
-                          ],
+
+                              SizedBox(height: AppSize.getHeight(3)),
+
+                              Text(
+                                DateFormat(
+                                  'MMM dd, yyyy',
+                                  'en',
+                                ).format(event.date),
+
+                                style: TextStyle(
+                                  fontSize: AppSize.font(12),
+
+                                  fontWeight: FontWeight.w400,
+
+                                  color: theme.colorScheme.onSurface.withValues(
+                                    alpha: .55,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
 
-                      SizedBox(width: AppSize.getWidth(8)),
+                        SizedBox(width: AppSize.getWidth(8)),
 
-                      Text(
-                        '${event.attendees.compact} ${'organization.home.recently_completed.attendees'.tr()}',
+                        Text(
+                          '${event.attendees.compact} ${'organization.home.recently_completed.attendees'.tr()}',
 
-                        textAlign: TextAlign.end,
+                          textAlign: TextAlign.end,
 
-                        style: TextStyle(
-                          fontSize: AppSize.font(13),
+                          style: TextStyle(
+                            fontSize: AppSize.font(13),
 
-                          fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w600,
 
-                          color: AppColors.primary,
+                            color: AppColors.primary,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              );
-            },
+            ],
           ),
       ],
     );

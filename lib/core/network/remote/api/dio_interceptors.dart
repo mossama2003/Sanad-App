@@ -10,6 +10,26 @@ class DioInterceptors extends Interceptor {
 
   DioInterceptors(this.dio);
 
+  /// Endpoints that must NEVER receive an `Authorization` header.
+  ///
+  /// If a stale / expired access token is sent to one of these endpoints,
+  /// the server rejects the request with:
+  /// "Given token not valid for any token type"
+  /// even though the endpoint itself is public.
+  static final List<String> _publicEndpoints = [
+    SIGN_IN,
+    SIGN_UP,
+    REFRESH_TOKEN,
+    PASSWORD_RESET,
+    PASSWORD_RESET_CONFIRM,
+  ];
+
+  bool _isPublicEndpoint(RequestOptions options) {
+    final path = options.uri.path;
+
+    return _publicEndpoints.any((endpoint) => path.endsWith(endpoint));
+  }
+
   @override
   Future<void> onRequest(
     RequestOptions options,
@@ -19,15 +39,14 @@ class DioInterceptors extends Interceptor {
 
     final String? accessToken = CacheHelper.get(CacheKeys.accessToken);
 
-    debugPrint("TOKEN FROM CACHE => $accessToken");
-    debugPrint("PROFILE ID FROM CACHE => ${CacheHelper.get(CacheKeys.profileId)}");
-    debugPrint("USER ID FROM CACHE => ${CacheHelper.get(CacheKeys.userId)}");
-
     if (lang != null && lang.isNotEmpty) {
       options.headers['lang'] = lang;
     }
 
-    if (accessToken != null && accessToken.isNotEmpty) {
+    if (_isPublicEndpoint(options)) {
+      // Public endpoint: make sure no token is sent.
+      options.headers.remove('Authorization');
+    } else if (accessToken != null && accessToken.isNotEmpty) {
       options.headers['Authorization'] = 'Bearer $accessToken';
     }
 

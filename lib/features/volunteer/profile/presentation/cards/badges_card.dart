@@ -91,19 +91,53 @@ class BadgesCard extends StatelessWidget {
             )
           else
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: badges.take(6).map((badge) {
-                return Container(
-                  width: AppSize.getWidth(40),
-                  height: AppSize.getWidth(40),
-                  decoration: BoxDecoration(
-                    color: theme.scaffoldBackgroundColor,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    badge.icon?.isNotEmpty == true ? badge.icon! : '🏅',
-                    style: TextStyle(fontSize: AppSize.font(22)),
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: badges.take(4).map((badge) {
+                final icon = badge.icon ?? '';
+                final isUrl = icon.startsWith('http');
+
+                return Expanded(
+                  child: Column(
+                    children: [
+                      Container(
+                        width: AppSize.getWidth(48),
+                        height: AppSize.getWidth(48),
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: theme.scaffoldBackgroundColor,
+                          shape: BoxShape.circle,
+                        ),
+                        child: ClipOval(
+                          child: isUrl
+                              ? Image.network(
+                                  icon,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (context, error, stackTrace) =>
+                                      Icon(
+                                        Icons.workspace_premium_rounded,
+                                        color: AppColors.secondary400,
+                                      ),
+                                )
+                              : Icon(
+                                  Icons.workspace_premium_rounded,
+                                  color: AppColors.secondary400,
+                                ),
+                        ),
+                      ),
+                      SizedBox(height: AppSize.getHeight(6)),
+                      Text(
+                        badge.name ?? '',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: textColor,
+                          fontSize: AppSize.font(11),
+                          fontWeight: FontWeight.w600,
+                          height: 1.3,
+                        ),
+                      ),
+                    ],
                   ),
                 );
               }).toList(),

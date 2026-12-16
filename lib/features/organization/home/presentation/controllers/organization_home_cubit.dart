@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../../core/helper/app_navigator.dart';
 import '../../../../../core/helper/app_toast.dart';
 import '../../../../../core/storage/hive/hive_boxes.dart';
-import '../../../../dashboard_coming_soon_screen.dart';
+// import '../../../../dashboard_coming_soon_screen.dart';
 import '../../../../donations_coming_soon_screen.dart';
 import '../../../events/data/models/organization_event_details_model.dart';
 import '../../../events/data/params/organization_event_update_param.dart';
@@ -35,7 +35,7 @@ class OrganizationHomeCubit extends Cubit<OrganizationHomeState> {
         child: const OrganizationEventsScreen(),
       ),
 
-      OrganizationHomeNavbarItem.dashboard: const DashboardComingSoonScreen(),
+      // OrganizationHomeNavbarItem.dashboard: const DashboardComingSoonScreen(),
 
       OrganizationHomeNavbarItem.donations: const DonationsComingSoonScreen(),
     };
@@ -56,7 +56,8 @@ class OrganizationHomeCubit extends Cubit<OrganizationHomeState> {
 
   OrganizationHomeNavbarItem selectedItem = OrganizationHomeNavbarItem.home;
 
-  Widget get currentScreen => _screens[selectedItem]!;
+  Widget get currentScreen =>
+      _screens[selectedItem] ?? const OrganizationHomeScreen();
 
   // ===================== Get Home =====================
 
@@ -261,6 +262,8 @@ class OrganizationHomeCubit extends Cubit<OrganizationHomeState> {
   // ===================== Bottom Navigation =====================
 
   void updateSelectedNavbarItem(OrganizationHomeNavbarItem item) {
+    if (item == OrganizationHomeNavbarItem.dashboard) return;
+
     selectedItem = item;
 
     emit(BottomNavChange());

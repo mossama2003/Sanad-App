@@ -22,6 +22,8 @@ import '../../../faq/presentation/screens/faq_screen.dart';
 import '../../../terms/presentation/screens/terms_screen.dart';
 import '../cards/settings_card.dart';
 import '../../../change_password/presentation/screens/change_password_screen.dart';
+import '../../../emergency_numbers/presentation/screens/emergency_numbers_screen.dart';
+import '../../../app_info/presentation/screens/app_info_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -166,7 +168,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SettingsGroupCard(
-                icon: isDark ? AppIcons.darkMood : AppIcons.lightMood,
+                icon: isDark ? AppIcons.lightMood : AppIcons.darkMood,
                 title: isDark
                     ? 'shared.settings.light_mood'.tr()
                     : 'shared.settings.dark_mood'.tr(),
@@ -263,6 +265,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: 'shared.settings.contact_support'.tr(),
                     trailing: _arrowIcon(),
                     onTap: () => AppNavigator.push(const ContactUsScreen()),
+                  ),
+                  SizedBox(height: AppSize.getHeight(10)),
+
+                  SettingsTile(
+                    icon: AppIcons.emergency,
+                    title: 'shared.settings.emergency_numbers'.tr(),
+                    trailing: _arrowIcon(),
+                    onTap: () =>
+                        AppNavigator.push(const EmergencyNumbersScreen()),
+                  ),
+                  SizedBox(height: AppSize.getHeight(10)),
+
+                  SettingsTile(
+                    icon: AppIcons.info,
+                    title: 'shared.settings.app_info'.tr(),
+                    trailing: _arrowIcon(),
+                    onTap: () => AppNavigator.push(const AppInfoScreen()),
                   ),
                 ],
               ),

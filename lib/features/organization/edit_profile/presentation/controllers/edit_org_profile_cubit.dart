@@ -1,10 +1,10 @@
 import 'dart:io';
 
 import 'package:dropdown_button2/dropdown_button2.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter_intl_phone_field/countries.dart';
 import 'package:flutter_intl_phone_field/phone_number.dart';
-import 'package:image_cropper/image_cropper.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:sanad_app/core/helper/app_image_helper.dart';
 import 'package:sanad_app/features/organization/edit_profile/data/params/update_org_profile_param.dart';
 import 'package:sanad_app/features/organization/edit_profile/data/repos/edit_org_profile_repo.dart';
 import 'package:sanad_app/core/helper/app_navigator.dart';
@@ -49,11 +49,26 @@ class EditOrgProfileCubit extends Cubit<EditOrgProfileState> {
   final ValueNotifier<String?> selectedGovernorate = ValueNotifier(null);
 
   final List<DropdownItem<String>> organizationTypes = [
-    DropdownItem(value: 'Non-Profit', child: Text('Non-Profit')),
-    DropdownItem(value: 'NGO', child: Text('NGO')),
-    DropdownItem(value: 'Charity', child: Text('Charity')),
-    DropdownItem(value: 'Foundation', child: Text('Foundation')),
-    DropdownItem(value: 'Community Group', child: Text('Community Group')),
+    DropdownItem(
+      value: 'organization.edit_profile.types.non_profit'.tr(),
+      child: Text('organization.edit_profile.types.non_profit'.tr()),
+    ),
+    DropdownItem(
+      value: 'organization.edit_profile.types.ngo'.tr(),
+      child: Text('organization.edit_profile.types.ngo'.tr()),
+    ),
+    DropdownItem(
+      value: 'organization.edit_profile.types.charity'.tr(),
+      child: Text('organization.edit_profile.types.charity'.tr()),
+    ),
+    DropdownItem(
+      value: 'organization.edit_profile.types.foundation'.tr(),
+      child: Text('organization.edit_profile.types.foundation'.tr()),
+    ),
+    DropdownItem(
+      value: 'organization.edit_profile.types.community_group'.tr(),
+      child: Text('organization.edit_profile.types.community_group'.tr()),
+    ),
   ];
 
   final List<DropdownItem<String>> governorates = [
@@ -377,36 +392,18 @@ class EditOrgProfileCubit extends Cubit<EditOrgProfileState> {
     emit(Changed());
   }
 
-  Future<void> pickLogo() async {
-    final file = await FilePicker.pickFile(type: FileType.image);
-
-    if (file == null || file.path == null) {
-      return;
-    }
-
-    final croppedFile = await ImageCropper().cropImage(
-      sourcePath: file.path!,
-      aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
-      uiSettings: [
-        AndroidUiSettings(
-          toolbarTitle: 'Crop Logo',
-          lockAspectRatio: true,
-          aspectRatioPresets: [CropAspectRatioPreset.square],
-        ),
-        IOSUiSettings(
-          title: 'Crop Logo',
-          aspectRatioLockEnabled: true,
-          resetAspectRatioEnabled: false,
-          aspectRatioPresets: [CropAspectRatioPreset.square],
-        ),
-      ],
+  Future<void> pickLogo({ImageSource source = ImageSource.gallery}) async {
+    final croppedFile = await AppImageHelper.pickAndCrop(
+      source: source,
+      preset: ImageCropPreset.avatar,
+      cropTitle: 'core.image.crop_avatar',
     );
 
     if (croppedFile == null) {
       return;
     }
 
-    newLogo = File(croppedFile.path);
+    newLogo = croppedFile;
 
     logoRemoved = false;
 
