@@ -1,6 +1,7 @@
+
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sanad_app/core/shared/widgets/custom_field_dropdown.dart';
 
@@ -44,16 +45,16 @@ class _ContactUsViewState extends State<_ContactUsView> {
 
         return Scaffold(
           backgroundColor: theme.scaffoldBackgroundColor,
-
           appBar: AppBar(
             backgroundColor: theme.scaffoldBackgroundColor,
             elevation: 0,
             scrolledUnderElevation: 0,
             titleSpacing: 0,
+            iconTheme: IconThemeData(color: colors.onSurface),
             title: Text(
               'shared.contact_us.title'.tr(),
               style: TextStyle(
-                color: theme.colorScheme.onSurface,
+                color: colors.onSurface,
                 fontSize: AppSize.font(18),
                 fontWeight: FontWeight.w600,
               ),
@@ -64,7 +65,7 @@ class _ContactUsViewState extends State<_ContactUsView> {
               key: cubit.formKey,
               child: SingleChildScrollView(
                 keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
+                ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -136,29 +137,34 @@ class _ContactUsViewState extends State<_ContactUsView> {
                     ),
                     SizedBox(height: AppSize.getHeight(9)),
 
-                    CustomFieldDropdown<String>(
-                      title: 'shared.contact_us.category'.tr(),
-                      hintText: 'shared.contact_us.category_hint'.tr(),
-                      selected: cubit.selectedCategory,
-                      enabled: !isLoading,
-                      isRequired: true,
-                      borderRadius: 15,
-                      items: ContactUsCubit.categories.map((category) {
-                        return DropdownItem<String>(
-                          value: category,
-                          child: Text(
-                            'shared.contact_us.categories.$category'.tr(),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        );
-                      }).toList(),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'shared.contact_us.validation.required'.tr();
-                        }
-                        return null;
-                      },
-                      onChanged: cubit.changeCategory,
+                    // Dropdown
+                    Material(
+                      color: Colors.transparent,
+                      child: CustomFieldDropdown<String>(
+                        title: 'shared.contact_us.category'.tr(),
+                        hintText: 'shared.contact_us.category_hint'.tr(),
+                        selected: cubit.selectedCategory,
+                        enabled: !isLoading,
+                        isRequired: true,
+                        borderRadius: 15,
+                        items: ContactUsCubit.categories.map((category) {
+                          return DropdownItem<String>(
+                            value: category,
+                            child: Text(
+                              'shared.contact_us.categories.$category'.tr(),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          );
+                        }).toList(),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'shared.contact_us.validation.required'
+                                .tr();
+                          }
+                          return null;
+                        },
+                        onChanged: cubit.changeCategory,
+                      ),
                     ),
 
                     SizedBox(height: AppSize.getHeight(20)),
@@ -174,7 +180,10 @@ class _ContactUsViewState extends State<_ContactUsView> {
                       maxLines: 8,
                       isRequired: true,
                       borderRadius: 15,
-                      padding: AppSize.padding(horizontal: 16, vertical: 17),
+                      padding: AppSize.padding(
+                        horizontal: 16,
+                        vertical: 17,
+                      ),
                       validator: cubit.validateRequired,
                     ),
 
@@ -250,7 +259,9 @@ class _ContactUsViewState extends State<_ContactUsView> {
       decoration: BoxDecoration(
         color: AppColors.primary.withValues(alpha: 0.09),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.12)),
+        border: Border.all(
+          color: AppColors.primary.withValues(alpha: 0.12),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

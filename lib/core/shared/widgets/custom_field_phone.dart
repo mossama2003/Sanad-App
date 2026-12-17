@@ -69,151 +69,141 @@ class CustomFieldPhone extends StatelessWidget {
               fontWeight: FontWeight.w500,
             ),
           ),
-
           SizedBox(height: AppSize.getHeight(6)),
         ],
 
         Directionality(
           textDirection: TextDirection.ltr,
-          child: IntlPhoneField(
-            languageCode: lang,
+          child: Material(
+            type: MaterialType.transparency,
+            child: IntlPhoneField(
+              languageCode: lang,
+              controller: controller,
+              initialCountryCode: initialCountryCode ?? 'EG',
 
-            controller: controller,
-
-            initialCountryCode: initialCountryCode ?? "EG",
-
-            style: TextStyle(
-              color: textColor,
-              fontSize: AppSize.font(14),
-              fontWeight: FontWeight.w600,
-            ),
-
-            showCountryFlag: false,
-
-            dropdownIcon: const Icon(Icons.keyboard_arrow_down),
-
-            textAlign: TextAlign.start,
-
-            textInputAction: TextInputAction.next,
-
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-
-            onChanged: onPhoneChanged,
-
-            onCountryChanged: onCountryChanged,
-
-            validator: (phone) => AppValidators.phone(
-              phone?.number,
-              phone?.isValidNumber() ?? false,
-            ),
-
-            dropdownTextStyle: TextStyle(
-              color: textColor,
-              fontSize: AppSize.font(14),
-              fontWeight: FontWeight.w600,
-            ),
-
-            decoration: InputDecoration(
-              filled: true,
-
-              fillColor: theme.cardColor,
-
-              hintText: hintText,
-
-              helperText: helperText,
-
-              hintStyle: TextStyle(color: hintColor).xs,
-
-              errorStyle: TextStyle(
-                color: errorColor,
-                fontSize: AppSize.font(14),
-              ),
-
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: AppSize.getWidth(14),
-                vertical: AppSize.getHeight(14),
-              ),
-
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: borderColor),
-              ),
-
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: borderColor),
-              ),
-
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: AppColors.primary, width: 1.5),
-              ),
-
-              errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: errorColor),
-              ),
-
-              focusedErrorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: errorColor, width: 1.5),
-              ),
-
-              prefixIconConstraints: BoxConstraints(
-                minHeight: AppSize.getHeight(40),
-                maxHeight: AppSize.getHeight(40),
-              ),
-
-              suffixIconConstraints: BoxConstraints(
-                minHeight: AppSize.getHeight(40),
-                maxHeight: AppSize.getHeight(40),
-              ),
-            ),
-
-            pickerDialogStyle: PickerDialogStyle(
-              padding: EdgeInsets.symmetric(
-                vertical: AppSize.getHeight(20),
-                horizontal: AppSize.getWidth(16),
-              ),
-
-              countryNameStyle: TextStyle(
+              style: TextStyle(
                 color: textColor,
                 fontSize: AppSize.font(14),
-                fontWeight: FontWeight.w500,
+                fontWeight: FontWeight.w600,
               ),
 
-              countryCodeStyle: TextStyle(
+              showCountryFlag: false,
+
+              dropdownIcon: const Icon(Icons.keyboard_arrow_down),
+
+              textAlign: TextAlign.start,
+              textInputAction: TextInputAction.next,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+
+              onChanged: onPhoneChanged,
+              onCountryChanged: onCountryChanged,
+
+              validator: (phone) => AppValidators.phone(
+                phone?.number,
+                phone?.isValidNumber() ?? false,
+              ),
+
+              dropdownTextStyle: TextStyle(
                 color: textColor,
                 fontSize: AppSize.font(14),
-                fontWeight: FontWeight.w500,
+                fontWeight: FontWeight.w600,
               ),
 
-              listTilePadding: EdgeInsets.zero,
-
-              listTileDivider: const SizedBox(),
-
-              searchFieldPadding: EdgeInsets.zero,
-
-              searchFieldInputDecoration: InputDecoration(
-                hintText: "core.search".tr(),
-
+              decoration: InputDecoration(
                 filled: true,
-
                 fillColor: theme.cardColor,
+
+                hintText: hintText,
+                helperText: helperText,
+
+                hintStyle: TextStyle(color: hintColor).xs,
+
+                errorStyle: TextStyle(
+                  color: errorColor,
+                  fontSize: AppSize.font(14),
+                ),
+
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: AppSize.getWidth(14),
+                  vertical: AppSize.getHeight(14),
+                ),
 
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: borderColor),
+                ),
+
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: borderColor),
+                ),
+
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: AppColors.primary, width: 1.5),
+                ),
+
+                errorBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: errorColor),
+                ),
+
+                focusedErrorBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: errorColor, width: 1.5),
+                ),
+
+                prefixIconConstraints: BoxConstraints(
+                  minHeight: AppSize.getHeight(40),
+                  maxHeight: AppSize.getHeight(40),
+                ),
+
+                suffixIconConstraints: BoxConstraints(
+                  minHeight: AppSize.getHeight(40),
+                  maxHeight: AppSize.getHeight(40),
                 ),
               ),
+
+              pickerDialogStyle: PickerDialogStyle(
+                padding: EdgeInsets.symmetric(
+                  vertical: AppSize.getHeight(20),
+                  horizontal: AppSize.getWidth(16),
+                ),
+
+                countryNameStyle: TextStyle(
+                  color: textColor,
+                  fontSize: AppSize.font(14),
+                  fontWeight: FontWeight.w500,
+                ),
+
+                countryCodeStyle: TextStyle(
+                  color: textColor,
+                  fontSize: AppSize.font(14),
+                  fontWeight: FontWeight.w500,
+                ),
+
+                listTilePadding: EdgeInsets.zero,
+                listTileDivider: const SizedBox(),
+                searchFieldPadding: EdgeInsets.zero,
+
+                searchFieldInputDecoration: InputDecoration(
+                  hintText: 'core.search'.tr(),
+                  filled: true,
+                  fillColor: theme.cardColor,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+
+              dialogType: DialogType.showModalBottomSheet,
+
+              dropdownDecoration: BoxDecoration(
+                border: BorderDirectional(end: BorderSide(color: borderColor)),
+              ),
+
+              flagsButtonMargin: const EdgeInsets.only(right: 10),
             ),
-
-            dialogType: DialogType.showModalBottomSheet,
-
-            dropdownDecoration: BoxDecoration(
-              border: BorderDirectional(end: BorderSide(color: borderColor)),
-            ),
-
-            flagsButtonMargin: const EdgeInsets.only(right: 10),
           ),
         ),
       ],

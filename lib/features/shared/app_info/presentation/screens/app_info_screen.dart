@@ -1,6 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:sanad_app/core/constant/app_assets.dart';
+import 'package:sanad_app/core/shared/widgets/custom_icon.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../core/constant/app_size.dart';
@@ -19,32 +21,32 @@ class AppInfoScreen extends StatelessWidget {
     final channels = [
       _ChannelEntry(
         labelKey: 'shared.app_info.whatsapp',
-        icon: Icons.chat_bubble_rounded,
+        icon: AppIcons.whatsApp,
         color: const Color(0xFF25D366),
         url: 'https://wa.me/201000000000',
       ),
       _ChannelEntry(
         labelKey: 'shared.app_info.email',
-        icon: Icons.email_rounded,
+        icon: AppIcons.gmail,
         color: AppColors.laserBlue,
         url: 'mailto:support@sanad.app',
         copyValue: 'support@sanad.app',
       ),
       _ChannelEntry(
         labelKey: 'shared.app_info.facebook',
-        icon: Icons.facebook_rounded,
+        icon: AppIcons.facebook,
         color: const Color(0xFF1877F2),
         url: 'https://facebook.com/sanadapp',
       ),
       _ChannelEntry(
         labelKey: 'shared.app_info.instagram',
-        icon: Icons.camera_alt_rounded,
+        icon: AppIcons.instagram,
         color: const Color(0xFFE1306C),
         url: 'https://instagram.com/sanadapp',
       ),
       _ChannelEntry(
         labelKey: 'shared.app_info.tiktok',
-        icon: Icons.music_note_rounded,
+        icon: AppIcons.tiktok,
         color: textColor,
         url: 'https://tiktok.com/@sanadapp',
       ),
@@ -109,7 +111,7 @@ class _ChannelEntry {
   });
 
   final String labelKey;
-  final IconData icon;
+  final String icon;
   final Color color;
   final String url;
   final String? copyValue;
@@ -161,10 +163,11 @@ class _ChannelCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppSize.getSize(12)),
               ),
               child: Center(
-                child: Icon(
-                  entry.icon,
-                  color: entry.color,
-                  size: AppSize.getSize(22),
+                child: CustomIcon(
+                  icon: entry.icon,
+                  width: AppSize.getSize(22),
+                  height: AppSize.getSize(22),
+                  withColor: true,
                 ),
               ),
             ),

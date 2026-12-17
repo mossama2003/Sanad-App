@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:sanad_app/core/constant/app_assets.dart';
 import 'package:sanad_app/core/shared/widgets/custom_icon.dart';
 import 'package:sanad_app/core/style/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../../core/helper/app_locals.dart';
 import '../../../../../core/helper/app_navigator.dart';

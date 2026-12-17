@@ -141,4 +141,9 @@ class AppIcons {
   static String twitter = '$icons/twitter.svg';
   static String idCard = '$icons/id-card.svg';
   static String terms = '$icons/terms.svg';
+  static String whatsApp = '$icons/whatsapp.svg';
+  static String gmail = '$icons/gmail.svg';
+  // static String facebook = '$icons/gmail.svg';
+  // static String instagram = '$icons/gmail.svg';
+  static String tiktok = '$icons/tiktok.svg';
 }

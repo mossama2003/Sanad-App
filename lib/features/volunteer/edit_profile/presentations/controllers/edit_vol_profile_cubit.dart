@@ -10,7 +10,7 @@ import 'package:sanad_app/core/helper/app_navigator.dart';
 import '../../../../../core/helper/app_image_helper.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../../../../core/shared/controllers/user/app_cubit.dart';
 import '../../../../../core/shared/models/city_model.dart';

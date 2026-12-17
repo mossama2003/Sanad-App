@@ -2,7 +2,7 @@ import 'package:sanad_app/features/volunteer/events/presentation/cards/volunteer
 import 'package:sanad_app/core/shared/widgets/custom_icon.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:sanad_app/core/constant/app_assets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../../core/network/local/cache/cache_helper.dart';
 import '../../../../shared/chat/data/models/chat_model.dart';

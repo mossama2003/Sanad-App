@@ -3,7 +3,7 @@ import 'package:sanad_app/core/helper/app_navigator.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../organization_sign_up/screens/organization_sign_up_screen.dart';
 import '../../volunteer_sign_up/screens/volunteer_sign_up_screen.dart';

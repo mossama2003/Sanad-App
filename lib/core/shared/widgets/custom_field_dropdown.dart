@@ -77,95 +77,78 @@ class CustomFieldDropdown<T> extends StatelessWidget {
                   : [],
             ),
           ),
-
           SizedBox(height: AppSize.getHeight(6)),
         ],
 
-        DropdownButtonFormField2<T>(
-          items: items,
-
-          valueListenable: selected,
-
-          isExpanded: true,
-
-          validator: validator,
-
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-
-          style: TextStyle(
-            color: textColor,
-            fontSize: AppSize.font(14),
-            fontWeight: FontWeight.w600,
-          ),
-
-          hint: hintText != null && selected.value == null
-              ? Text(hintText!, style: TextStyle(color: hintColor).xs)
-              : null,
-
-          onChanged: enabled
-              ? (value) {
-                  selected.value = value;
-                  onChanged(value);
-                }
-              : null,
-
-          iconStyleData: IconStyleData(
-            icon: CustomIcon(
-              icon: AppIcons.downArrow,
-              width: AppSize.getSize(12),
-              height: AppSize.getSize(12),
-              color: theme.iconTheme.color,
+        // Material wrapper for DropdownButton2
+        Material(
+          type: MaterialType.transparency,
+          child: DropdownButtonFormField2<T>(
+            items: items,
+            valueListenable: selected,
+            isExpanded: true,
+            validator: validator,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            style: TextStyle(
+              color: textColor,
+              fontSize: AppSize.font(14),
+              fontWeight: FontWeight.w600,
             ),
-
-            openMenuIcon: CustomIcon(
-              icon: AppIcons.upArrow,
-              width: AppSize.getSize(12),
-              height: AppSize.getSize(12),
-              color: theme.iconTheme.color,
+            hint: hintText != null && selected.value == null
+                ? Text(hintText!, style: TextStyle(color: hintColor).xs)
+                : null,
+            onChanged: enabled
+                ? (value) {
+                    selected.value = value;
+                    onChanged(value);
+                  }
+                : null,
+            iconStyleData: IconStyleData(
+              icon: CustomIcon(
+                icon: AppIcons.downArrow,
+                width: AppSize.getSize(12),
+                height: AppSize.getSize(12),
+                color: theme.iconTheme.color,
+              ),
+              openMenuIcon: CustomIcon(
+                icon: AppIcons.upArrow,
+                width: AppSize.getSize(12),
+                height: AppSize.getSize(12),
+                color: theme.iconTheme.color,
+              ),
             ),
-          ),
-
-          dropdownStyleData: DropdownStyleData(
-            decoration: BoxDecoration(
-              color: theme.cardColor,
-              borderRadius: BorderRadius.circular(borderRadius),
+            dropdownStyleData: DropdownStyleData(
+              decoration: BoxDecoration(
+                color: theme.cardColor,
+                borderRadius: BorderRadius.circular(borderRadius),
+              ),
             ),
-          ),
-
-          decoration: InputDecoration(
-            filled: true,
-
-            fillColor: theme.cardColor,
-
-            enabled: enabled,
-
-            hintStyle: TextStyle(color: hintColor).xs,
-
-            errorStyle: TextStyle(fontSize: AppSize.font(14)),
-
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(borderRadius),
-              borderSide: BorderSide(color: borderColor),
-            ),
-
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(borderRadius),
-              borderSide: BorderSide(color: borderColor),
-            ),
-
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(borderRadius),
-              borderSide: BorderSide(color: AppColors.primary, width: 1.5),
-            ),
-
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(borderRadius),
-              borderSide: const BorderSide(color: Colors.red),
-            ),
-
-            focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(borderRadius),
-              borderSide: const BorderSide(color: Colors.red, width: 1.5),
+            decoration: InputDecoration(
+              filled: true,
+              fillColor: theme.cardColor,
+              enabled: enabled,
+              hintStyle: TextStyle(color: hintColor).xs,
+              errorStyle: TextStyle(fontSize: AppSize.font(14)),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(borderRadius),
+                borderSide: BorderSide(color: borderColor),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(borderRadius),
+                borderSide: BorderSide(color: borderColor),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(borderRadius),
+                borderSide: BorderSide(color: AppColors.primary, width: 1.5),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(borderRadius),
+                borderSide: const BorderSide(color: Colors.red),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(borderRadius),
+                borderSide: const BorderSide(color: Colors.red, width: 1.5),
+              ),
             ),
           ),
         ),

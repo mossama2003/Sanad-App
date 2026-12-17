@@ -1,5 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../../core/helper/app_number_formatter.dart';
 import '../../../../../core/shared/widgets/custom_button.dart';

@@ -518,6 +518,8 @@
       "terms": "Terms And Conditions",
       "contact_support": "Contact Support",
       "faqs": "FAQs",
+      "app_info": "App Info",
+      "emergency_numbers": "Emergency Numbers",
       "sign_out": "Sign Out",
       "sign_out_desc": "Are you sure you want to sign out of your account?"
     },
@@ -582,6 +584,29 @@
         "copyright": "Copyright",
         "billing": "Billing"
       }
+    },
+    "emergency_numbers": {
+      "title": "Emergency Numbers",
+      "desc": "Important contact numbers for emergency services in Egypt",
+      "ambulance": "Ambulance",
+      "police": "Police",
+      "fire": "Fire Department",
+      "tourist_police": "Tourist Police",
+      "call": "Call",
+      "copy": "Copy",
+      "copied": "Number copied successfully",
+      "cant_call": "Unable to make the call. Please try again"
+    },
+    "app_info": {
+      "title": "App Information",
+      "desc": "Follow us or get in touch through our official communication channels",
+      "whatsapp": "WhatsApp",
+      "email": "Email",
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "tiktok": "TikTok",
+      "open_failed": "Unable to open the link. Please try again",
+      "copied": "Email address copied successfully"
     },
     "change_password": {
       "title": "Change Password",

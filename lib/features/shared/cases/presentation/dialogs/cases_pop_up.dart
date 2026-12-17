@@ -3,7 +3,7 @@ import 'package:sanad_app/core/constant/app_assets.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:sanad_app/core/constant/app_size.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../../core/helper/app_number_formatter.dart';

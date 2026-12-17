@@ -3,7 +3,7 @@ import 'package:sanad_app/core/helper/app_navigator.dart';
 import 'package:sanad_app/core/constant/app_size.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../shared/auth/presentation/sign_in/screens/sign_in_screen.dart';
 import '../../../../shared/settings/presentations/screens/settings_screen.dart';

@@ -28,7 +28,6 @@ class CustomSearchField extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     final radius = borderRadius ?? 15;
-
     final textColor = theme.colorScheme.onSurface;
 
     final hintColor = isDark
@@ -42,26 +41,21 @@ class CustomSearchField extends StatelessWidget {
     return TextField(
       controller: controller,
       onChanged: onChanged,
-
       style: TextStyle(fontSize: AppSize.font(14), color: textColor),
-
       decoration: InputDecoration(
         hintText: hint ?? 'Search...',
-
         hintStyle: TextStyle(fontSize: AppSize.font(14), color: hintColor),
-
         prefixIcon: Icon(
           Icons.search,
           size: AppSize.getSize(25),
           color: iconColor,
         ),
-
         filled: true,
-
         fillColor: theme.cardColor,
-
-        contentPadding: AppSize.padding(vertical: AppSize.getHeight(14)),
-
+        contentPadding: const EdgeInsets.symmetric(
+          vertical: 14,
+          horizontal: 16,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radius),
           borderSide: BorderSide(
@@ -69,7 +63,6 @@ class CustomSearchField extends StatelessWidget {
             width: borderWidth ?? 0,
           ),
         ),
-
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radius),
           borderSide: BorderSide(
@@ -77,7 +70,6 @@ class CustomSearchField extends StatelessWidget {
             width: borderWidth ?? 0,
           ),
         ),
-
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radius),
           borderSide: BorderSide(

@@ -2,7 +2,9 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
+import 'package:material_ui/material_ui.dart' as mui;
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../../../../core/constant/app_assets.dart';
 import '../../../../../core/constant/app_size.dart';
 import '../../../../../core/helper/app_navigator.dart';
@@ -182,6 +184,7 @@ class _FaqScreenState extends State<FaqScreen> {
 
     return InkWell(
       onTap: () => AppNavigator.push(const ContactUsScreen()),
+      borderRadius: BorderRadius.circular(AppSize.getSize(15)),
       child: Container(
         width: double.infinity,
         padding: AppSize.padding(horizontal: 15, vertical: 15),
@@ -202,11 +205,14 @@ class _FaqScreenState extends State<FaqScreen> {
                 shape: BoxShape.circle,
               ),
               child: Center(
-                child: CustomIcon(
-                  icon: AppIcons.contactSupport,
-                  color: theme.colorScheme.primary,
-                  width: AppSize.getSize(20),
-                  height: AppSize.getSize(20),
+                child: mui.Material(
+                  color: Colors.transparent,
+                  child: CustomIcon(
+                    icon: AppIcons.contactSupport,
+                    color: theme.colorScheme.primary,
+                    width: AppSize.getSize(20),
+                    height: AppSize.getSize(20),
+                  ),
                 ),
               ),
             ),
@@ -225,9 +231,7 @@ class _FaqScreenState extends State<FaqScreen> {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-
                   SizedBox(height: AppSize.getHeight(4)),
-
                   Text(
                     'shared.faq.contact_support_desc'.tr(),
                     style: TextStyle(
@@ -242,19 +246,13 @@ class _FaqScreenState extends State<FaqScreen> {
 
             SizedBox(width: AppSize.getWidth(5)),
 
-            InkWell(
-              borderRadius: BorderRadius.circular(100),
-              onTap: () {
-                // AppNavigator.push(const ContactSupportScreen());
-              },
-              child: Padding(
-                padding: AppSize.padding(horizontal: 5, vertical: 8),
-                child: CustomIcon(
-                  icon: AppIcons.rightArrow,
-                  color: theme.colorScheme.primary,
-                  width: AppSize.getSize(20),
-                  height: AppSize.getSize(20),
-                ),
+            mui.Material(
+              color: Colors.transparent,
+              child: CustomIcon(
+                icon: AppIcons.rightArrow,
+                color: theme.colorScheme.primary,
+                width: AppSize.getSize(20),
+                height: AppSize.getSize(20),
               ),
             ),
           ],
